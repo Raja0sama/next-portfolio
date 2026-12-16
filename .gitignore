@@ -35,3 +35,7 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# local env and yarn state
+.env
+.yarn/install-state.gz

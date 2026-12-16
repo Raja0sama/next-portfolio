@@ -14,6 +14,7 @@
     "@contentful/rich-text-react-renderer": "^15.12.1",
     "@contentful/rich-text-types": "^15.12.1",
     "@react-three/drei": "^7.22.0",
+    "@react-three/fiber": "~8.0.27",
     "@types/three": "^0.141.0",
     "@uiw/react-markdown-preview": "^4.1.7",
     "@vercel/analytics": "^0.1.8",
@@ -29,7 +30,6 @@
     "react-audio-player": "^0.17.0",
     "react-dom": "^18.2.0",
     "react-markdown": "^8.0.3",
-    "react-three-fiber": "^6.0.13",
     "remark-gfm": "^3.0.1",
     "three": "^0.134.0",
     "use-persisted-state": "^0.3.3"

@@ -1,0 +1,120 @@
+.sidebar {
+  width: 260px;
+  flex: none;
+  overflow: auto;
+  border-right: 1px solid #222b46;
+  padding: 10px;
+}
+.sidebar button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: #cfd8ee;
+  padding: 10px;
+  font:
+    500 14px/1.35 "Manrope",
+    sans-serif;
+  cursor: pointer;
+  min-height: 44px;
+}
+.sidebar button small {
+  display: block;
+  color: #7d8aa8;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.sidebar button.active {
+  background: #1d2747;
+  color: #fff;
+}
+@media (max-width: 700px) {
+  .sidebar {
+    width: 100%;
+    max-height: 34%;
+    border-right: 0;
+    border-bottom: 1px solid #222b46;
+  }
+}
+.cover {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #232c48;
+  margin-bottom: 8px;
+}
+.status {
+  color: #7d8aa8;
+}
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  font:
+    600 19px "Manrope",
+    sans-serif;
+  color: #fff;
+  margin: 26px 0 8px;
+}
+.markdown h1 {
+  font-size: 22px;
+}
+.markdown ul,
+.markdown ol {
+  margin: 1em 0;
+  padding-left: 1.4em;
+}
+.markdown ul {
+  list-style: disc;
+}
+.markdown ol {
+  list-style: decimal;
+}
+.markdown img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 1em 0;
+}
+.markdown code {
+  font:
+    13px/1.6 "IBM Plex Mono",
+    monospace;
+  color: #bcd0ff;
+  background: #0a0e1a;
+  border: 1px solid #232c48;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.markdown pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.markdown blockquote {
+  margin: 1em 0;
+  padding-left: 14px;
+  border-left: 3px solid #a9c8ff;
+  color: #9aa6bd;
+}
+.markdown table {
+  display: block;
+  overflow: auto;
+  border-collapse: collapse;
+  margin: 1em 0;
+}
+.markdown th,
+.markdown td {
+  border: 1px solid #232c48;
+  padding: 6px 10px;
+  text-align: left;
+}
+.markdown hr {
+  border: 0;
+  border-top: 1px solid #232c48;
+  margin: 2em 0;
+}

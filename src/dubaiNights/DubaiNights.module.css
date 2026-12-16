@@ -1,0 +1,4 @@
+.root{font:16px/1.65 "Manrope",system-ui,sans-serif;color:var(--ink)}
+.canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
+.main{position:relative;z-index:1;transition:opacity 1.2s}
+.concealed{opacity:0;pointer-events:none}

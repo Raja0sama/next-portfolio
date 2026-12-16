@@ -1,0 +1,8 @@
+.period{display:flex;align-items:baseline;gap:14px;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.14em;color:#a9c8ff;text-transform:uppercase}
+.period b{font:700 clamp(54px,9vw,92px)/.9 "Unbounded",sans-serif;color:transparent;-webkit-text-stroke:1px rgba(169,200,255,.7);letter-spacing:-.04em}
+.org{font:500 15px "Manrope",sans-serif;color:#a9c8ff}
+.stat{display:flex;align-items:baseline;gap:12px;margin:22px 0 4px;padding-top:18px;border-top:1px solid rgba(169,200,255,.25)}
+.stat b{font:700 clamp(34px,5.5vw,56px)/1 "Unbounded",sans-serif;background:linear-gradient(180deg,#ffffff,#a9c8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{color:var(--dim);font-size:14px;max-width:26ch}
+.code{margin:16px 0 0;background:rgba(5,8,16,.7);border:1px solid rgba(169,200,255,.2);border-radius:4px;padding:12px 14px;font:13px/1.6 "IBM Plex Mono",monospace;color:#bcd0ff;overflow:auto}
+.highlight{display:inline-block;margin-top:14px;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.12em;color:#0a1020;background:#a9c8ff;padding:4px 10px}

@@ -1,0 +1,56 @@
+.article {
+  flex: 1;
+  overflow: auto;
+  padding: clamp(18px, 3vw, 42px);
+  color: #d9e1f2;
+  font:
+    16px/1.75 "Manrope",
+    sans-serif;
+}
+.article h1 {
+  font:
+    700 clamp(22px, 3vw, 34px) / 1.2 "Unbounded",
+    sans-serif;
+  color: #fff;
+  margin: 0 0 10px;
+}
+.article h2 {
+  font:
+    600 19px "Manrope",
+    sans-serif;
+  color: #fff;
+  margin: 26px 0 8px;
+}
+.article p,
+.article pre {
+  margin: 1em 0;
+}
+.article pre {
+  background: #0a0e1a;
+  border: 1px solid #232c48;
+  border-radius: 8px;
+  padding: 14px;
+  overflow: auto;
+  font:
+    13px/1.6 "IBM Plex Mono",
+    monospace;
+  color: #bcd0ff;
+}
+.article a {
+  color: #a9c8ff;
+  text-decoration: underline;
+}
+.article .meta {
+  color: #7d8aa8;
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+.article .badge {
+  display: inline-block;
+  font-size: 12px;
+  color: #0a1020;
+  background: #a9c8ff;
+  padding: 2px 8px;
+  border-radius: 3px;
+  margin-bottom: 14px;
+}

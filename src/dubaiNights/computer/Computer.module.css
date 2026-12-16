@@ -1,0 +1,137 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 3vw, 40px);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.6s,
+    visibility 0s 0.6s;
+  color: #eef2fb;
+  font:
+    16px/1.65 "Manrope",
+    system-ui,
+    sans-serif;
+  color-scheme: dark;
+}
+.overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transition: opacity 0.6s;
+}
+.overlay * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.overlay :focus-visible {
+  outline: 2px solid #a9c8ff;
+  outline-offset: 3px;
+}
+.screen {
+  width: min(1180px, 100%);
+  height: min(760px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: #0b0f1c;
+  border: 10px solid #111318;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px #2a2e38,
+    0 40px 120px rgba(0, 0, 0, 0.7),
+    0 0 80px rgba(120, 160, 255, 0.15);
+  overflow: hidden;
+  transform: scale(0.96);
+  transition: transform 0.6s;
+}
+.open .screen {
+  transform: none;
+}
+.overlay.still,
+.still .screen {
+  transition: none;
+}
+.menubar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 14px;
+  background: #141a2c;
+  color: #cfd8ee;
+  font:
+    500 13px "Manrope",
+    sans-serif;
+  border-bottom: 1px solid #222a40;
+}
+.menubar b {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+}
+.menubar .spacer {
+  flex: 1;
+}
+.menubar button {
+  background: transparent;
+  border: 1px solid #33405e;
+  color: #cfd8ee;
+  border-radius: 4px;
+  padding: 4px 10px;
+  min-height: 32px;
+  cursor: pointer;
+  font: inherit;
+}
+.desk {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  background: radial-gradient(ellipse at 70% 20%, #1d2a52, #0b0f1c 70%);
+}
+.dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 10px;
+  background: rgba(10, 14, 26, 0.6);
+  border-right: 1px solid #1d2540;
+}
+.dock button {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  border: 1px solid #2c3656;
+  background: #151c33;
+  color: #cfe0ff;
+  font:
+    600 11px "Manrope",
+    sans-serif;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.dock button i {
+  font-style: normal;
+  font-size: 18px;
+}
+.dock button.active {
+  background: #a9c8ff;
+  color: #0a1020;
+  border-color: #a9c8ff;
+}
+@media (max-width: 700px) {
+  .dock {
+    padding: 8px 6px;
+  }
+  .dock button {
+    width: 44px;
+    height: 44px;
+  }
+}

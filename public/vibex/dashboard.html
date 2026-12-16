@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-pref="<!-- VIBEX:THEME -->">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="vibex 0.8.1">
+<meta name="vibex:build" content="463a033e0c1f633b">
+<meta name="vibex:built" content="2026-12-16T12:07:43.555Z">
+<title><!-- VIBEX:TITLE --></title>
+<link rel="stylesheet" href="vibex-viewer.css">
+<style>
+body{display:grid;grid-template-columns:252px minmax(0,1fr);height:100vh}
+nav{border-right:1px solid var(--border-soft);background:var(--surface);display:flex;flex-direction:column;overflow:auto}
+nav .brand{display:flex;align-items:center;gap:10px;padding:16px 16px 14px;border-bottom:1px solid var(--border-soft)}
+nav .brand .mark{width:28px;height:28px;flex:none;border-radius:8px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--patch)));display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+nav .brand .mark svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav .brand .txt{min-width:0}
+nav .brand h1{font-size:14px;font-weight:680;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav .brand .sub{color:var(--text-3);font-size:11.5px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav .group{padding:12px 10px 2px}
+nav .group h2{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);font-weight:650;padding:0 8px 7px}
+nav a{position:relative;display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;color:var(--text-2);text-decoration:none;font-size:13px;cursor:pointer;min-width:0;transition:background-color .12s,color .12s}
+nav a .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+nav a .dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--text-3)}
+nav a[data-type=erd] .dot{background:var(--pk)}
+nav a[data-type=links] .dot{background:var(--accent)}
+nav a[data-type=c4] .dot{background:var(--system)}
+nav a[data-type=endpoints] .dot{background:var(--get)}
+nav a[data-type=lifecycle] .dot{background:var(--patch)}
+nav a[data-type=sequence] .dot{background:var(--event)}
+nav a:hover{background:var(--surface-2);color:var(--text)}
+nav a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+nav a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav a.active::before{content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:3px;height:16px;border-radius:0 3px 3px 0;background:var(--accent)}
+nav a .n{margin-left:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--text-3);background:var(--surface-2);border-radius:99px;padding:1px 6px;flex:none}
+nav a.active .n{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+nav .foot{margin-top:auto;padding:13px 15px;font-size:10.5px;color:var(--text-3);border-top:1px solid var(--border-soft);line-height:1.9}
+nav .foot kbd{font-family:var(--font-mono);font-size:10px;background:var(--surface-2);border:1px solid var(--border-soft);border-radius:4px;padding:1px 4px;color:var(--text-2)}
+nav .foot button{width:100%;margin-top:9px;justify-content:center}
+/* A dashboard is mostly canvas, so the index can step aside. Collapsed it keeps
+   the type dots and the active marker, which is enough to navigate by. */
+body{transition:grid-template-columns .17s ease}
+body.nav-min{grid-template-columns:62px minmax(0,1fr)}
+.nav-min nav .brand{justify-content:center;padding:16px 0 14px}
+.nav-min nav .brand .txt{display:none}
+.nav-min nav .group{padding:10px 8px 2px}
+.nav-min nav .group h2{display:none}
+.nav-min nav a{justify-content:center;padding:9px 0}
+.nav-min nav a .t,.nav-min nav a .n{display:none}
+.nav-min nav a .dot{width:9px;height:9px}
+.nav-min nav a.active::before{left:-8px}
+.nav-min nav .foot{padding:10px 8px}
+.nav-min nav .foot .keys,.nav-min nav .foot button[data-role=theme-global]{display:none}
+.nav-min nav .foot button[data-role=nav-toggle] .lbl{display:none}
+.nav-min nav .foot button[data-role=nav-toggle]{padding:8px 0}
+nav .foot button[data-role=nav-toggle]{display:flex;align-items:center;justify-content:center;gap:7px}
+nav .foot button[data-role=nav-toggle] .i{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .17s ease}
+nav .foot button[data-role=nav-toggle][aria-expanded=true] .i{transform:rotate(180deg)}
+main{min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.panel{display:none;min-height:0;height:100%}
+.panel.active{display:flex;flex-direction:column}
+.panel .viewer{flex:1;min-height:0}
+/* overview */
+.overview{padding:26px 30px 40px;overflow:auto}
+.overview>*{max-width:1120px}
+.ov-head{max-width:900px;margin:0 0 26px}
+.overview h1{font-size:22px;font-weight:700;letter-spacing:-.018em}
+.overview .lead{color:var(--text-3);margin:6px 0 0;font-size:13.5px;line-height:1.5}
+.stat-strip{display:flex;flex-wrap:wrap;gap:0;margin-top:18px;background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);overflow:hidden}
+.stat{flex:1 1 110px;padding:13px 18px;border-right:1px solid var(--border-soft)}
+.stat:last-child{border-right:none}
+.stat b{display:block;font-size:21px;font-weight:680;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{display:block;font-size:11px;color:var(--text-3);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+.overview h2{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);font-weight:650;margin:28px 0 12px;display:flex;align-items:center;gap:10px}
+.overview h2::after{content:"";flex:1;height:1px;background:var(--border-soft)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:13px}
+.tile{border:1px solid var(--border-soft);border-radius:var(--r-lg);background:var(--surface);padding:15px 17px;cursor:pointer;display:flex;flex-direction:column;gap:5px;color:inherit;text-decoration:none;box-shadow:var(--shadow-sm);transition:transform .14s,box-shadow .14s,border-color .14s}
+.tile:hover,.tile:focus-visible{border-color:var(--border);box-shadow:var(--shadow-lg);transform:translateY(-2px);outline:none}
+.tile:focus-visible{border-color:var(--accent)}
+.tile .row{display:flex;align-items:center;gap:9px}
+.tile h3{font-size:14.5px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .row .type-badge{margin-left:auto}
+.tile .sub{color:var(--text-3);font-size:12.5px;line-height:1.45;min-height:18px}
+.tile .counts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;padding-top:10px;border-top:1px solid var(--border-soft);font-size:11.5px;color:var(--text-3)}
+.tile .counts b{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+.xlinks{border:1px solid var(--border-soft);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden}
+.xlinks table{width:100%;border-collapse:collapse;font-size:12.5px}
+.xlinks td{padding:9px 16px;border-bottom:1px solid var(--border-soft);vertical-align:middle}
+.xlinks tr:last-child td{border-bottom:none}
+.xlinks tr:hover td{background:var(--surface-2)}
+.xlinks td:first-child{white-space:nowrap;width:1%;border-right:1px solid var(--border-soft)}
+.xlinks .chip{margin:1px 2px}
+.xlinks .arrow{color:var(--text-3)}
+.empty-note{color:var(--text-3);font-size:13px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--r-lg);padding:16px 18px;margin:0}
+.empty-note code{font-family:var(--font-mono);font-size:11.5px;background:var(--surface-2);border-radius:4px;padding:1px 5px}
+/* ---------- tours ---------- */
+nav a[data-type=tour] .dot{background:var(--accent);border-radius:2px;transform:rotate(45deg)}
+.type-badge.tour{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-line)}
+.tour-tile{border-color:var(--accent-line)}
+.tour-tile .start{margin-top:9px;align-self:flex-start;font-size:12.5px;font-weight:600;color:var(--surface);background:var(--accent);border-radius:var(--r);padding:6px 12px}
+.tour-tile .tour-warn{color:var(--c-stale)}
+/* Out of the page grid: its children place themselves on the window. */
+.tour-root{position:fixed;top:0;left:0;width:0;height:0}
+.tour-root[hidden],.tour-root [hidden]{display:none!important}
+.tour-print{display:none}
+/* Presenter mode: the panels stay, everything around them goes. */
+body.touring{grid-template-columns:minmax(0,1fr)}
+body.touring>nav,body.touring .toolbar,body.touring .viewer aside,body.touring .docs-body>aside,body.touring .cards,body.touring .cards-bar,body.touring .hint{display:none!important}
+body.touring .viewer-body,body.touring .docs-body{grid-template-columns:minmax(0,1fr)!important}
+body.touring .canvas{min-height:0}
+body.touring .docs-main{margin:0 auto;padding-bottom:40vh}
+body.touring.tour-reading main{padding-left:calc(var(--tour-w) + 44px)}
+body.touring{--tour-w:min(430px,calc(100vw - 32px))}
+.tour-stage{position:fixed;inset:0;z-index:20;background:var(--bg)}
+.tour-card{position:fixed;z-index:30;width:var(--tour-w);max-height:calc(100vh - 40px);overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);padding:18px 20px 12px;color:var(--text)}
+.tour-card:focus,.tour-card:focus-visible{outline:none}
+.tour-card.at-bl{left:20px;bottom:20px}
+.tour-card.at-br{right:20px;bottom:20px}
+.tour-card.at-tl{left:20px;top:20px}
+.tour-card.at-tr{right:20px;top:20px}
+.tour-card header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px}
+.tour-count{margin:0;font-size:10.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+.tour-card h2{grid-column:1/-1;font-size:19px;font-weight:680;line-height:1.25;letter-spacing:-.015em}
+.tour-drift{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c-stale);color:#fff;font-weight:800;font-size:13px;line-height:1}
+.tour-narration{margin-top:10px;font-size:14.5px;line-height:1.55;max-width:none}
+.tour-narration p:last-child{margin-bottom:0}
+.tour-takeaway{margin:12px 0 0;padding:9px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:14px;line-height:1.45}
+.tour-missing{margin:12px 0 0;font-size:12.5px;color:var(--c-stale)}
+.tour-ref{font-weight:600;color:var(--accent)}
+.tour-card button.cite{border:0;background:none;box-shadow:none;padding:0 3px;min-width:14px;justify-content:center;cursor:pointer;vertical-align:super;line-height:0;font-size:11px}
+.tour-card button.cite .bang{font-weight:800;line-height:1}
+.tour-card button.cite[aria-expanded=true] .pip{outline:2px solid currentColor;outline-offset:1px}
+.tour-evidence{margin:10px 0 0;padding:0;list-style:none}
+.tour-evidence .claim{border-color:var(--border-soft);background:var(--surface-2)}
+.tour-card footer{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:10px;border-top:1px solid var(--border-soft)}
+.tour-dots{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:0 auto 0 0;padding:0}
+.tour-dots button{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid var(--text-3);background:transparent}
+.tour-dots button.seen{background:var(--text-3)}
+.tour-dots button[aria-current]{background:var(--accent);border-color:var(--accent);transform:scale(1.25)}
+.tour-keys{display:flex;gap:4px}
+.tour-keys button{padding:4px 8px;font-size:11.5px}
+.tour-keys button[disabled]{opacity:.4;cursor:default}
+.tour-keys button[aria-pressed=true]{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+/* Card steps: the card is the slide. */
+.tour-card.centre{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(820px,calc(100vw - 48px));background:transparent;border-color:transparent;box-shadow:none;text-align:center}
+.tour-card.centre header{grid-template-columns:1fr;justify-items:center}
+.tour-card.centre h2{font-size:clamp(28px,4.6vw,54px);line-height:1.12;letter-spacing:-.025em;margin-top:8px}
+.tour-card.centre .tour-narration{font-size:clamp(16px,1.7vw,21px);margin:18px auto 0;max-width:60ch}
+.tour-card.centre .tour-narration ul,.tour-card.centre .tour-narration ol{display:inline-block;text-align:left;margin:0}
+.tour-card.centre .tour-takeaway{display:inline-block;margin-top:20px;border-left:0;border-radius:var(--r);font-size:17px;padding:10px 16px}
+.tour-card.centre .tour-evidence{text-align:left;max-width:60ch;margin-left:auto;margin-right:auto}
+.tour-card.centre footer{justify-content:center;border-top:0;margin-top:26px}
+.tour-card.centre .tour-dots{margin:0}
+.tour-notes{position:fixed;z-index:31;top:20px;right:20px;width:min(360px,calc(100vw - 40px));max-height:45vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);padding:14px 16px;font-size:13.5px}
+.tour-notes.left{right:auto;left:20px}
+.tour-notes h3{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);margin:0 0 8px}
+.tour-notes .none{color:var(--text-3);margin:0}
+.tour-grid{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg);padding:30px clamp(16px,4vw,48px)}
+.tour-grid header{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin-bottom:18px}
+.tour-grid header h2{font-size:22px;font-weight:700}
+.tour-grid header p{margin:0 auto 0 0;color:var(--text-3)}
+.tour-grid ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tour-grid li button{width:100%;height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:13px 15px;border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
+.tour-grid li button[aria-current]{border-color:var(--accent);background:var(--accent-soft)}
+.tour-grid .num{font-family:var(--font-mono);font-size:10.5px;color:var(--text-3);display:flex;gap:8px;align-items:center;text-transform:uppercase;letter-spacing:.06em}
+.tour-grid .ttl{font-size:14.5px;font-weight:650;color:var(--text)}
+.tour-grid .tk{font-size:12.5px;font-weight:400;color:var(--text-2);line-height:1.4}
+.tour-grid .tour-drift{width:16px;height:16px;font-size:10px}
+.claim.tour-cited{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.docs-section.tour-section>h2{color:var(--accent)}
+@media (max-width:760px){
+  body.touring.tour-reading main{padding-left:0}
+  .tour-card:not(.centre){left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto;max-height:48vh}
+}
+@media print{
+  body.touring{display:block;height:auto;background:#fff}
+  body.touring>main,body.touring>.tour-root{display:none!important}
+  body.touring .tour-print{display:block}
+  .tour-page{break-after:page;page-break-after:always;break-inside:avoid;padding:0}
+  .tour-page:last-child{break-after:auto;page-break-after:auto}
+  .tour-shot{margin:0 0 8mm;border:1px solid #ddd;border-radius:8px;overflow:hidden;max-height:150mm}
+  .tour-shot svg{display:block;width:100%;height:auto;max-height:150mm}
+  .tour-shot .docs-section,.tour-shot .docs-main{padding:6mm;max-width:none;margin:0}
+  .tour-page .tour-print-card h2{font-size:20px}
+  .tour-page .tour-print-card header{display:block}
+  .tour-page .tour-evidence .claim{display:block!important;break-inside:avoid}
+  .tour-page button.cite{border:0;background:none;padding:0 2px;vertical-align:super;line-height:0}
+}
+/* Built off-screen just before printing, so the browser can measure it. */
+.tour-print.building{display:block;position:absolute;left:-300vw;top:0;width:1100px;visibility:hidden}
+@media (max-width:900px){
+body{grid-template-columns:minmax(0,1fr);height:auto}
+body.nav-min{grid-template-columns:minmax(0,1fr)}
+nav .foot button[data-role=nav-toggle]{display:none}
+nav{border-right:none;border-bottom:1px solid var(--border-soft);min-width:0;overflow:visible}
+nav .brand{padding:12px 14px 10px;border-bottom:none}
+nav .group{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:4px 12px 8px;scrollbar-width:thin}
+nav .group h2{padding:0 4px 0 0;white-space:nowrap}
+nav a{flex:none;padding:5px 11px;border:1px solid var(--border-soft);border-radius:999px;font-size:12.5px}
+nav a.active::before{display:none}
+nav a .n{display:none}
+nav .foot{margin-top:0;padding:2px 14px 10px;border-top:none;display:flex;justify-content:flex-end}
+nav .foot .keys{display:none}
+nav .foot button{width:auto;margin:0}
+.panel .viewer{flex:none}
+.overview{padding:18px 16px 30px}
+.stat-strip{display:grid;grid-template-columns:1fr 1fr}
+.stat{padding:11px 14px;border-bottom:1px solid var(--border-soft)}
+.stat:nth-child(2n){border-right:none}
+.stat:nth-last-child(-n+2){border-bottom:none}
+.stat b{font-size:18px}
+.xlinks td{padding:8px 12px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 4H7v8h6M3 12h6V4h4"/><circle cx="3" cy="4" r="1.35" fill="#fff" stroke="none"/><circle cx="13" cy="4" r="1.35" fill="#fff" stroke="none"/><circle cx="3" cy="12" r="1.35" fill="#fff" stroke="none"/><circle cx="13" cy="12" r="1.35" fill="#fff" stroke="none"/></svg></span>
+    <span class="txt"><h1><!-- VIBEX:TITLE --></h1><div class="sub"><!-- VIBEX:SUBTITLE --></div></span>
+  </div>
+  <div class="group"><a href="#" data-panel="overview" class="active" aria-current="page"><span class="dot"></span><span class="t">Overview</span></a></div>
+  <!-- VIBEX:NAV -->
+  <div class="foot"><span class="keys"><kbd>/</kbd> search · <kbd>esc</kbd> clear · <kbd>t</kbd> theme · <kbd>0</kbd> fit · <kbd>[</kbd><kbd>]</kbd> panels</span><button type="button" data-role="theme-global">Toggle theme</button><button type="button" data-role="nav-toggle" aria-expanded="true"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 3.4 10.8 8l-4.6 4.6"/></svg><span class="lbl">Collapse index</span></button></div>
+</nav>
+<main>
+  <section class="panel overview active" data-panel="overview"><!-- VIBEX:OVERVIEW --></section>
+  <!-- VIBEX:PANELS -->
+</main>
+<div class="tour-root" data-role="tour" hidden>
+  <div class="tour-stage" data-role="tour-stage" hidden></div>
+  <section class="tour-card at-bl" data-role="tour-card" role="region" aria-roledescription="slide" aria-label="Tour step" tabindex="-1">
+    <div data-role="tour-body" aria-live="polite" aria-atomic="true"></div>
+    <footer>
+      <ol class="tour-dots" data-role="tour-dots" aria-label="Steps"></ol>
+      <div class="tour-keys">
+        <button type="button" data-tour-act="prev" aria-label="Previous step" title="Previous step (←)">&larr;</button>
+        <button type="button" data-tour-act="next" aria-label="Next step" title="Next step (→ or space)">&rarr;</button>
+        <button type="button" data-tour-act="grid" title="All steps (O)">Steps</button>
+        <button type="button" data-tour-act="notes" aria-pressed="false" title="Speaker notes (N)">Notes</button>
+        <button type="button" data-tour-act="exit" title="Back to the dashboard (Esc)">Exit</button>
+      </div>
+    </footer>
+  </section>
+  <aside class="tour-notes" data-role="tour-notes" aria-label="Speaker notes" hidden></aside>
+  <div class="tour-grid" data-role="tour-grid" role="dialog" aria-modal="true" aria-label="All steps" hidden></div>
+</div>
+<div class="tour-print" data-role="tour-print" aria-hidden="true"></div>
+<script id="vibex-tours" type="application/json"><!-- VIBEX:TOURS --></script>
+<script id="vibex-specs" type="application/json"><!-- VIBEX:SPECS --></script>
+<script src="dashboard.data.js"></script>
+<script src="vibex-viewer.js"></script>
+<script>
+(function () {
+  var specs = JSON.parse(document.getElementById('vibex-specs').textContent);
+  var viewers = {};
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a[data-panel], [data-goto-panel]'));
+
+  // Where does an id live? First diagram that has it, preferring ERD for entities.
+  function whereIs(id, preferType) {
+    var hits = [];
+    specs.forEach(function (s, i) {
+      ['entities', 'elements', 'endpoints', 'types', 'groups', 'boundaries'].forEach(function (c) {
+        if ((s[c] || []).some(function (x) { return x.id === id; })) hits.push({ diagram: String(i), type: s.diagram_type, collection: c });
+      });
+    });
+    if (preferType) { var p = hits.find(function (h) { return h.type === preferType; }); if (p) return p; }
+    return hits[0] || null;
+  }
+  function crossLinks(id, collection, selfIndex) {
+    var out = [];
+    specs.forEach(function (s, i) {
+      if (String(i) === String(selfIndex)) return;
+      if (collection === 'entities') {
+        (s.endpoints || []).forEach(function (ep) {
+          if ((ep.entities || []).indexOf(id) !== -1) out.push({ diagram: String(i), nodeId: ep.id, label: ep.method + ' ' + ep.path });
+        });
+      }
+      ['entities', 'elements'].forEach(function (c) {
+        if ((s[c] || []).some(function (x) { return x.id === id; })) out.push({ diagram: String(i), nodeId: id, label: (s.meta.title || 'diagram') + ' › ' + id });
+      });
+    });
+    return out;
+  }
+  function resolveLink(href) {
+    var base = String(href).split('/').pop().replace(/\.html$/, '');
+    var i = specs.findIndex(function (s) { return s.__file === base || s.__file === base + '.json'; });
+    return i === -1 ? null : String(i);
+  }
+  function panelFor(id) { return /^\d+$/.test(String(id)) ? document.querySelector('.panel[data-panel="' + id + '"]') : null; }
+  function panelExists(id) { return !!document.querySelector('.panel[data-panel="' + String(id).replace(/"/g, '') + '"]'); }
+  function ensureViewer(i) {
+    if (viewers[i]) return viewers[i];
+    var panel = panelFor(i);
+    if (!panel) return null;
+    var root = panel.querySelector('[data-role=viewer]');
+    viewers[i] = new VibexViewer(root, specs[i], {
+      resolveExternal: function (id) { return whereIs(id); },
+      onMissingNode: function (id) { var w = whereIs(id, 'erd'); if (w) show(w.diagram, id); },
+      crossLinks: function (id, collection) { return crossLinks(id, collection, i); },
+      resolveLink: resolveLink,
+      gotoDiagram: function (d, nodeId) { show(d, nodeId); },
+      onSelect: function (id) { if (!tourState) history.replaceState(null, '', '#d=' + i + '&node=' + encodeURIComponent(id)); },
+    });
+    return viewers[i];
+  }
+  // silent: a tour step owns the address bar while it is on screen.
+  function show(id, nodeId, silent) {
+    if (!panelExists(id)) id = 'overview';
+    panels.forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-panel') === String(id)); });
+    document.querySelectorAll('nav a[data-panel]').forEach(function (a) {
+      var active = a.getAttribute('data-panel') === String(id);
+      a.classList.toggle('active', active);
+      if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (panelFor(id)) {
+      var v = ensureViewer(id);
+      if (nodeId) v.selectNode(nodeId);
+      else if (!silent) history.replaceState(null, '', '#d=' + id);
+    } else if (!silent) history.replaceState(null, '', id === 'overview' ? '#' : '#' + id);
+  }
+  document.addEventListener('click', function (e) {
+    var start = e.target.closest('[data-tour]');
+    if (start) { e.preventDefault(); tourStart(start.getAttribute('data-tour'), true); return; }
+    var t = e.target.closest('[data-panel], [data-goto-panel]');
+    if (!t || t.closest('.panel') && !t.hasAttribute('data-goto-panel')) return;
+    e.preventDefault();
+    show(t.getAttribute('data-goto-panel') || t.getAttribute('data-panel'), t.getAttribute('data-goto-node'));
+  });
+  document.querySelector('[data-role=theme-global]').addEventListener('click', function () { VibexTheme.toggle(); });
+  // ---------- tours: presenter mode ----------
+  // A tour draws nothing. Each step switches to a panel that already exists,
+  // asks its viewer to light a few nodes, and puts a card of narration beside
+  // them. The step data is resolved and escaped at build time.
+  var tours = [];
+  try { tours = JSON.parse(document.getElementById('vibex-tours').textContent || '[]'); } catch (e) { tours = []; }
+  var tourState = null; // { def, index, viewer, fs }
+  var tourEl = document.querySelector('[data-role=tour]');
+  var tourCard = tourEl.querySelector('[data-role=tour-card]');
+  var tourBody = tourEl.querySelector('[data-role=tour-body]');
+  var tourDots = tourEl.querySelector('[data-role=tour-dots]');
+  var tourNotes = tourEl.querySelector('[data-role=tour-notes]');
+  var tourGrid = tourEl.querySelector('[data-role=tour-grid]');
+  var tourStage = tourEl.querySelector('[data-role=tour-stage]');
+  var tourPrint = document.querySelector('[data-role=tour-print]');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function attr(s) { return String(s).replace(/["\\]/g, '\\$&'); }
+  function tourById(id) { return tours.filter(function (t) { return t.id === id; })[0] || null; }
+  function tourHash(def, i) { return '#tour=' + encodeURIComponent(def.id) + '&step=' + (i + 1); }
+  function activePanel() { var p = document.querySelector('.panel.active'); return p ? p.getAttribute('data-panel') : 'overview'; }
+  function panelHash(id) { return /^\d+$/.test(id) ? '#d=' + id : id === 'overview' ? '#' : '#' + id; }
+  function panelEl(id) { return document.querySelector('.panel[data-panel="' + attr(id) + '"]'); }
+  // Rendered now, not when hashchange arrives: a second key press must already
+  // see the step the first one moved to.
+  function navigate(hash) { if ((location.hash || '#') !== hash) location.hash = hash; route(); }
+  function calm() { return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  function fullscreenEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  // Needs a click or a key behind it. A deep link has neither, and then the
+  // page fills the window, which is the same layout without the browser chrome gone.
+  function enterFullscreen() {
+    var el = document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!fn || fullscreenEl()) return;
+    try { var p = fn.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  function leaveFullscreen() {
+    var fn = document.exitFullscreen || document.webkitExitFullscreen;
+    if (fn && fullscreenEl()) { try { var p = fn.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  }
+  function onFullscreenChange() {
+    if (!tourState) return;
+    if (fullscreenEl()) tourState.fs = true;
+    // The browser keeps Esc for itself in full screen, so leaving it is the exit.
+    else if (tourState.fs) tourExit();
+  }
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
+  function tourStart(id, gesture) {
+    var def = tourById(id);
+    if (!def) return;
+    if (gesture) enterFullscreen();
+    navigate(tourHash(def, 0));
+  }
+  function tourGo(i) {
+    var st = tourState;
+    if (!st) return;
+    i = Math.max(0, Math.min(st.def.steps.length - 1, i));
+    if (i !== st.index) navigate(tourHash(st.def, i));
+  }
+  function tourExit() {
+    if (!tourState) return;
+    tourState.fs = false;
+    leaveFullscreen();
+    navigate(panelHash(activePanel()));
+  }
+
+  // Undo what the last step lit, opened or hid.
+  function tourClear() {
+    var st = tourState;
+    if (st && st.viewer) { st.viewer.clearFocus(); }
+    Array.prototype.forEach.call(document.querySelectorAll('.tour-cited,.tour-section'), function (el) { el.classList.remove('tour-cited', 'tour-section'); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tour-opened]'), function (el) { el.open = false; el.removeAttribute('data-tour-opened'); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tour-hidden]'), function (el) { el.hidden = false; el.removeAttribute('data-tour-hidden'); });
+  }
+  function tourLeave() {
+    var st = tourState;
+    if (!st) return;
+    tourClear();
+    tourState = null;
+    document.body.classList.remove('touring', 'tour-reading');
+    tourEl.hidden = true;
+    tourGrid.hidden = true;
+    if (st.viewer) st.viewer.fit();
+  }
+
+  function tourBuildChrome(def) {
+    tourDots.innerHTML = def.steps.map(function (s, i) {
+      return '<li><button type="button" data-tour-step="' + i + '" aria-label="' + esc('Step ' + (i + 1) + ': ' + s.title) + '" title="' + esc((i + 1) + '. ' + s.title) + '"></button></li>';
+    }).join('');
+    var facts = [def.steps.length + ' steps', def.duration ? def.duration + ' min' : '', def.audience ? 'for ' + def.audience : ''].filter(Boolean).join(' · ');
+    tourGrid.innerHTML = '<header><h2>' + esc(def.title) + '</h2><p>' + esc(facts) + '</p>'
+      + '<button type="button" data-tour-act="print" title="One step per page. Choose Save as PDF in the print dialog.">Print or save as PDF</button>'
+      + '<button type="button" data-tour-act="grid">Close</button></header><ol>'
+      + def.steps.map(function (s, i) {
+        return '<li><button type="button" data-tour-step="' + i + '"><span class="num">' + (i + 1) + ' · ' + esc(s.kind)
+          + (s.drift ? ' <span class="tour-drift" role="img" aria-label="cites a claim that needs attention">!</span>' : '') + '</span>'
+          + '<span class="ttl">' + esc(s.title) + '</span>' + (s.takeaway ? '<span class="tk">' + esc(s.takeaway) + '</span>' : '') + '</button></li>';
+      }).join('') + '</ol>';
+  }
+
+  var CORNERS = ['bl', 'br', 'tl', 'tr'];
+  function setCorner(c) { CORNERS.forEach(function (k) { tourCard.classList.toggle('at-' + k, k === c); }); tourNotes.classList.toggle('left', c === 'tr'); }
+  // Bottom-left unless that covers what the step is about; then the corner
+  // farthest from it.
+  function cornerFor(focus, card) {
+    var m = 20, W = window.innerWidth, H = window.innerHeight, best = 'bl', bestScore = -Infinity;
+    var fx = focus.left + focus.width / 2, fy = focus.top + focus.height / 2;
+    for (var i = 0; i < CORNERS.length; i++) {
+      var c = CORNERS[i];
+      var x = c.charAt(1) === 'l' ? m : W - m - card.width, y = c.charAt(0) === 't' ? m : H - m - card.height;
+      var ox = Math.max(0, Math.min(x + card.width, focus.left + focus.width) - Math.max(x, focus.left));
+      var oy = Math.max(0, Math.min(y + card.height, focus.top + focus.height) - Math.max(y, focus.top));
+      if (c === 'bl' && !(ox * oy)) return 'bl';
+      var score = Math.hypot(x + card.width / 2 - fx, y + card.height / 2 - fy) - ox * oy;
+      if (score > bestScore) { bestScore = score; best = c; }
+    }
+    return best;
+  }
+
+  function tourDiagram(step, animate, forPrint) {
+    var st = tourState;
+    var v = ensureViewer(step.panel);
+    st.viewer = v;
+    if (!v) return;
+    setCorner('bl');
+    var inset = {};
+    var canvas = panelFor(step.panel).querySelector('[data-role=canvas]').getBoundingClientRect();
+    var card = tourCard.getBoundingClientRect();
+    if (!forPrint && step.zoom !== 'all') {
+      // Fit the focus into the part of the canvas the card leaves free.
+      if (canvas.width - card.width >= 520) inset.left = card.right - canvas.left + 12;
+      else inset.bottom = canvas.bottom - card.top + 12;
+    }
+    var focus = v.focusOn(step.nodes, step.edges, { members: step.members, zoom: step.zoom, inset: inset, animate: animate });
+    if (focus && !forPrint && window.innerWidth > 760) setCorner(cornerFor(focus, card));
+  }
+  function tourDoc(step, animate) {
+    var panel = panelEl(step.panel);
+    if (!panel) return;
+    step.claims.forEach(function (id) {
+      var el = panel.querySelector('[data-claim="' + attr(id) + '"]');
+      if (!el) return;
+      el.hidden = false;
+      el.classList.add('tour-cited');
+      var d = el.closest('details');
+      if (d && !d.open) { d.open = true; d.setAttribute('data-tour-opened', '1'); }
+    });
+    var target = step.section ? panel.querySelector('[id="section-' + attr(step.section) + '"]') : null;
+    if (target) {
+      target.hidden = false;
+      target.classList.add('tour-section');
+      target.scrollIntoView({ block: 'start', behavior: animate && !calm() ? 'smooth' : 'auto' });
+    } else panel.scrollTop = 0;
+  }
+  function tourChanges(step) {
+    var panel = panelEl(step.panel);
+    if (!panel) return;
+    panel.scrollTop = 0;
+    if (!step.since) return;
+    var from = Date.parse(step.since.at);
+    Array.prototype.forEach.call(panel.querySelectorAll('.cl-entry[data-at]'), function (el) {
+      var at = Date.parse(el.getAttribute('data-at'));
+      if (isNaN(at) || isNaN(from) || (step.since.after ? at > from : at >= from)) return;
+      el.hidden = true;
+      el.setAttribute('data-tour-hidden', '1');
+    });
+    Array.prototype.forEach.call(panel.querySelectorAll('.docs-section'), function (sec) {
+      if (sec.querySelector('.cl-entry') && !sec.querySelector('.cl-entry:not([hidden])')) { sec.hidden = true; sec.setAttribute('data-tour-hidden', '1'); }
+    });
+  }
+
+  function tourRender(i, animate, forPrint) {
+    var st = tourState, def = st.def, step = def.steps[i];
+    tourClear();
+    st.index = i;
+    st.viewer = null;
+    var centre = step.kind === 'card' || step.panel === null;
+    tourBody.innerHTML = step.card;
+    tourCard.setAttribute('aria-label', 'Step ' + (i + 1) + ' of ' + def.steps.length + ': ' + step.title);
+    tourCard.classList.toggle('centre', centre);
+    tourCard.scrollTop = 0;
+    tourStage.hidden = !centre;
+    document.body.classList.toggle('tour-reading', !centre && step.kind !== 'diagram');
+    Array.prototype.forEach.call(tourEl.querySelectorAll('[data-tour-step]'), function (b) {
+      var n = Number(b.getAttribute('data-tour-step'));
+      if (n === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      b.classList.toggle('seen', n < i);
+    });
+    tourEl.querySelector('[data-tour-act=prev]').disabled = i === 0;
+    tourEl.querySelector('[data-tour-act=next]').disabled = i === def.steps.length - 1;
+    tourNotes.innerHTML = '<h3>Speaker notes · step ' + (i + 1) + '</h3>' + (step.notes ? '<div class="prose">' + step.notes + '</div>' : '<p class="none">No notes for this step.</p>');
+    if (centre) { setCorner('bl'); return; }
+    show(step.panel, null, true);
+    if (step.kind === 'diagram') tourDiagram(step, animate, forPrint);
+    else { setCorner('bl'); if (step.kind === 'doc') tourDoc(step, animate); else tourChanges(step); }
+  }
+
+  function tourShow(id, n) {
+    var def = tourById(id);
+    if (!def) { tourLeave(); show('overview'); return; }
+    var i = Math.max(0, Math.min(def.steps.length - 1, (n || 1) - 1));
+    var entering = !tourState || tourState.def !== def;
+    if (entering) {
+      tourLeave();
+      tourState = { def: def, index: -1, viewer: null, fs: Boolean(fullscreenEl()) };
+      document.body.classList.add('touring');
+      tourEl.hidden = false;
+      tourBuildChrome(def);
+    }
+    tourGrid.hidden = true;
+    if (!entering && tourState.index === i) return;
+    tourRender(i, true);
+    if (entering) tourCard.focus({ preventScroll: true });
+  }
+
+  function toggleGrid(open) {
+    tourGrid.hidden = !open;
+    if (open) { var cur = tourGrid.querySelector('[aria-current]') || tourGrid.querySelector('button'); if (cur) cur.focus(); } else tourCard.focus({ preventScroll: true });
+  }
+  function toggleNotes() {
+    tourNotes.hidden = !tourNotes.hidden;
+    tourEl.querySelector('[data-tour-act=notes]').setAttribute('aria-pressed', tourNotes.hidden ? 'false' : 'true');
+  }
+  tourEl.addEventListener('click', function (e) {
+    var cite = e.target.closest('[data-tour-cite]');
+    if (cite) {
+      var key = cite.getAttribute('data-tour-cite'), open = cite.getAttribute('aria-expanded') !== 'true';
+      Array.prototype.forEach.call(tourBody.querySelectorAll('[data-tour-cite]'), function (b) { b.setAttribute('aria-expanded', b === cite && open ? 'true' : 'false'); });
+      Array.prototype.forEach.call(tourBody.querySelectorAll('[data-tour-evidence]'), function (li) { li.hidden = !(open && li.getAttribute('data-tour-evidence') === key); });
+      return;
+    }
+    var stepBtn = e.target.closest('[data-tour-step]');
+    if (stepBtn) { tourGrid.hidden = true; tourGo(Number(stepBtn.getAttribute('data-tour-step'))); tourCard.focus({ preventScroll: true }); return; }
+    var act = e.target.closest('[data-tour-act]');
+    if (!act || !tourState) return;
+    var what = act.getAttribute('data-tour-act');
+    if (what === 'prev') tourGo(tourState.index - 1);
+    else if (what === 'next') tourGo(tourState.index + 1);
+    else if (what === 'grid') toggleGrid(tourGrid.hidden);
+    else if (what === 'notes') toggleNotes();
+    else if (what === 'print') window.print();
+    else if (what === 'exit') tourExit();
+  });
+  // Capture phase, so a step key never also reaches a viewer's own shortcuts.
+  window.addEventListener('keydown', function (e) {
+    if (!tourState || e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    var k = e.key, grid = !tourGrid.hidden, did = true;
+    if (k === 'Escape') { if (grid) toggleGrid(false); else tourExit(); }
+    else if (k === 'o' || k === 'O') toggleGrid(!grid);
+    else if (grid) did = false;
+    else if (k === 'ArrowRight' || k === 'PageDown') tourGo(tourState.index + 1);
+    // Space on a focused button presses that button.
+    else if (k === ' ' && !(e.target.closest && e.target.closest('button,a,summary'))) tourGo(tourState.index + 1);
+    else if (k === 'ArrowLeft' || k === 'PageUp') tourGo(tourState.index - 1);
+    else if (k === 'Home') tourGo(0);
+    else if (k === 'End') tourGo(tourState.def.steps.length - 1);
+    else if (k === 'n' || k === 'N') toggleNotes();
+    else did = false;
+    if (did) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  var tourResize = 0;
+  window.addEventListener('resize', function () {
+    if (!tourState || tourResize) return;
+    tourResize = requestAnimationFrame(function () {
+      tourResize = 0;
+      var st = tourState;
+      if (st && st.index >= 0 && st.def.steps[st.index].kind === 'diagram' && st.def.steps[st.index].panel !== null) tourDiagram(st.def.steps[st.index], false);
+    });
+  });
+
+  // Print is the PDF route: one page per step, a still of the focused view
+  // above its card. Built from the live panels, so it is the same drawing.
+  var printTheme = null;
+  window.addEventListener('beforeprint', function () {
+    var st = tourState;
+    if (!st) return;
+    var keep = st.index;
+    if (document.documentElement.getAttribute('data-theme') === 'dark') { printTheme = 'dark'; VibexTheme.set('light'); }
+    tourPrint.innerHTML = '';
+    tourPrint.classList.add('building');
+    st.def.steps.forEach(function (step, i) {
+      tourRender(i, false, true);
+      var page = document.createElement('section');
+      page.className = 'tour-page';
+      var shot = null;
+      if (step.panel !== null && step.kind === 'diagram' && st.viewer) shot = st.viewer.svg.cloneNode(true);
+      else if (step.panel !== null && step.kind !== 'card') {
+        var panel = panelEl(step.panel);
+        var src = panel && ((step.section && panel.querySelector('[id="section-' + attr(step.section) + '"]')) || panel.querySelector('.docs-main'));
+        if (src) shot = src.cloneNode(true);
+      }
+      if (shot) {
+        shot.removeAttribute('style');
+        Array.prototype.forEach.call(shot.querySelectorAll('[id]'), function (el) { if (!el.closest('defs')) el.removeAttribute('id'); });
+        Array.prototype.forEach.call(shot.querySelectorAll('[tabindex]'), function (el) { el.removeAttribute('tabindex'); });
+        var frame = document.createElement('div');
+        frame.className = 'tour-shot';
+        frame.appendChild(shot);
+        page.appendChild(frame);
+      }
+      var card = document.createElement('div');
+      card.className = 'tour-print-card';
+      card.innerHTML = step.card;
+      page.appendChild(card);
+      tourPrint.appendChild(page);
+    });
+    tourPrint.classList.remove('building');
+    tourRender(keep, false);
+  });
+  window.addEventListener('afterprint', function () {
+    tourPrint.innerHTML = '';
+    if (printTheme) { VibexTheme.set(printTheme); printTheme = null; }
+  });
+
+  function decode(v) { try { return decodeURIComponent(v); } catch (e) { return null; } }
+  // One router for the initial hash, for browser back/forward, and for a link
+  // someone pastes into an already-open page.
+  function fromHash() {
+    var hash = location.hash;
+    var tour = /^#tour=([^&]+)(?:&step=(\d+))?/.exec(hash);
+    if (tour) return { tour: decode(tour[1]), step: Number(tour[2] || 1) };
+    var d = /[#&]d=(\d+)/.exec(hash);
+    var node = /[#&]node=([^&]+)/.exec(hash);
+    if (d) return { id: d[1], node: node ? decode(node[1]) : null };
+    var docs = /^#(docs)(?:-(\d+))?(?:$|[&/])/.exec(hash);
+    if (docs) return { id: 'docs-' + (docs[2] || '0'), node: null };
+    if (/^#changelog\b/.test(hash)) return { id: 'changelog', node: null };
+    if (/^#?$/.test(hash)) return { id: 'overview', node: null };
+    return null;
+  }
+  function route() {
+    var t = fromHash();
+    if (t && t.tour !== undefined) { tourShow(t.tour, t.step); return; }
+    tourLeave();
+    if (t) show(t.id, t.node);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  // Docs panel: filter claims by text and by whether they need attention.
+  // Plain DOM work — the docs panel has no SVG and needs no viewer.
+  Array.prototype.slice.call(document.querySelectorAll('.panel.docs')).forEach(function docsPanel(panel) {
+    var search = panel.querySelector('[data-role=docs-search]');
+    var buttons = Array.prototype.slice.call(panel.querySelectorAll('[data-docs-filter]'));
+    var claims = Array.prototype.slice.call(panel.querySelectorAll('.claim'));
+    var sections = Array.prototype.slice.call(panel.querySelectorAll('.docs-section'));
+    var noMatch = panel.querySelector('.no-match');
+    var ATTENTION = { stale: 1, broken: 1, expired: 1 };
+    var mode = 'all';
+
+    function apply() {
+      var q = (search && search.value || '').trim().toLowerCase();
+      var shown = 0;
+      claims.forEach(function (el) {
+        var ok = (!q || el.getAttribute('data-find').indexOf(q) !== -1)
+          && (mode === 'all' || ATTENTION[el.getAttribute('data-conf')]);
+        el.hidden = !ok;
+        if (ok) shown += 1;
+      });
+      // A heading with nothing under it is noise; the coverage block stays.
+      sections.forEach(function (sec) {
+        if (sec.querySelector('.coverage') && mode === 'all' && !q) { sec.hidden = false; return; }
+        var any = sec.querySelector('.claim:not([hidden])');
+        sec.hidden = !any;
+      });
+      if (noMatch) noMatch.hidden = shown > 0;
+    }
+    if (search) search.addEventListener('input', apply);
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        mode = b.getAttribute('data-docs-filter');
+        buttons.forEach(function (x) { x.classList.toggle('on', x === b); });
+        apply();
+      });
+    });
+    // In-page jumps from "Needs attention" must survive an active filter.
+    panel.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#claim-"]');
+      if (!a) return;
+      e.preventDefault();
+      var target = panel.querySelector(a.getAttribute('href').replace(/"/g, ''));
+      if (!target) return;
+      if (target.hidden) { mode = 'all'; if (search) search.value = ''; buttons.forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-docs-filter') === 'all'); }); apply(); }
+      target.scrollIntoView({ block: 'center' });
+      target.classList.add('flash');
+      setTimeout(function () { target.classList.remove('flash'); }, 1200);
+    });
+  });
+
+  // The index can step aside. Collapsed, each entry keeps its colour dot, so the
+  // title moves to a tooltip rather than disappearing.
+  (function () {
+    var btn = document.querySelector('[data-role=nav-toggle]');
+    if (!btn) return;
+    Array.prototype.forEach.call(document.querySelectorAll('nav a[data-panel]'), function (a) {
+      var t = a.querySelector('.t');
+      if (t && !a.title) a.title = t.textContent;
+    });
+    function apply(collapsed, persist) {
+      document.body.classList.toggle('nav-min', collapsed);
+      var label = collapsed ? 'Expand index' : 'Collapse index';
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      btn.setAttribute('aria-label', label);
+      btn.title = label + '  [';
+      var lbl = btn.querySelector('.lbl');
+      if (lbl) lbl.textContent = label;
+      if (persist) { try { localStorage.setItem('vibex-nav', collapsed ? '1' : '0'); } catch (e) {} }
+    }
+    btn.addEventListener('click', function () { apply(!document.body.classList.contains('nav-min'), true); });
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '[') { e.preventDefault(); apply(!document.body.classList.contains('nav-min'), true); }
+    });
+    var stored = null;
+    try { stored = localStorage.getItem('vibex-nav'); } catch (e) {}
+    apply(stored === '1', false);
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.links a{color:var(--ink);text-decoration:none;border:1px solid rgba(169,200,255,.5);padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.links a:hover{background:#a9c8ff;color:#0a1020}

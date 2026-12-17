@@ -9,6 +9,9 @@
     "lint": "next lint",
     "postbuild": "next-sitemap"
   },
+  "engines": {
+    "node": "24.x"
+  },
   "dependencies": {
     "@apollo/client": "^3.6.9",
     "@contentful/rich-text-react-renderer": "^15.12.1",

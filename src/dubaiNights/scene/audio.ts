@@ -7,16 +7,44 @@ const CHORDS = [
   [43, 50, 55, 59, 62],
 ];
 const ARP_PATTERN = [0, 2, 4, 2, 3, 4, 2, 1];
+// Semitones above the chord root, keyed by step within a two-bar phrase.
+const BASS_PATTERN: Record<number, number> = { 0: 0, 6: 0, 10: 7, 14: 12 };
+const LEAD_PATTERN = [4, 3, 4, 2, 4, 3, 1, 2];
+// Each layer fades in across its [from, to] span of the build fraction.
+const LAYER_SPANS = {
+  arp: [0.05, 0.2],
+  kick: [0.18, 0.34],
+  hat: [0.32, 0.48],
+  bass: [0.46, 0.62],
+  lead: [0.6, 0.78],
+  arrival: [0.88, 0.98],
+} as const;
+type Layer = keyof typeof LAYER_SPANS;
 const MASTER_GAIN = 0.55;
 const SCHEDULER_INTERVAL_MS = 30;
+const MIN_NOTE_VOLUME = 0.002;
 
 const midiToFrequency = (note: number) => 440 * Math.pow(2, (note - 69) / 12);
+
+function layerLevel(layer: Layer, built: number): number {
+  const [from, to] = LAYER_SPANS[layer];
+  const t = Math.min(1, Math.max(0, (built - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+}
+
+function releaseWhenEnded(source: AudioScheduledSourceNode, ...nodes: AudioNode[]) {
+  source.onended = () => {
+    source.disconnect();
+    nodes.forEach((node) => node.disconnect());
+  };
+}
 
 export interface AudioEnvironment {
   altitude: number;
   inside: boolean;
   street: boolean;
   scrollSpeed: number;
+  built: number;
 }
 
 export interface AudioEngine {
@@ -41,6 +69,8 @@ interface AudioGraph {
   subGain: GainNode;
   shimmerGain: GainNode;
   shimmer: OscillatorNode[];
+  halo: OscillatorNode[];
+  haloGain: GainNode;
   noise: AudioBuffer;
   cityGain: GainNode;
   cityFilter: BiquadFilterNode;
@@ -50,6 +80,7 @@ interface AudioGraph {
   nextStepTime: number;
   step: number;
   arpLevel: number;
+  built: number;
   lastCarTime: number;
 }
 
@@ -183,6 +214,20 @@ function buildGraph(): AudioGraph {
     return osc;
   });
 
+  const haloGain = ctx.createGain();
+  haloGain.gain.value = 0;
+  haloGain.connect(room);
+  haloGain.connect(reverb);
+  const halo = [-5, 5].map((detune) => {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = midiToFrequency(CHORDS[0][4] + 12);
+    osc.detune.value = detune;
+    osc.connect(haloGain);
+    osc.start();
+    return osc;
+  });
+
   const noise = createPinkNoise(ctx, 5);
 
   const city = ctx.createBufferSource();
@@ -237,6 +282,8 @@ function buildGraph(): AudioGraph {
     subGain,
     shimmerGain,
     shimmer,
+    halo,
+    haloGain,
     noise,
     cityGain,
     cityFilter,
@@ -246,6 +293,7 @@ function buildGraph(): AudioGraph {
     nextStepTime: now + 0.1,
     step: 0,
     arpLevel: 0.2,
+    built: 0,
     lastCarTime: 0,
   };
 }
@@ -266,6 +314,9 @@ export function createAudioEngine(): AudioEngine {
     g.sub.frequency.setTargetAtTime(midiToFrequency(chord[0] - 12), time, 0.6);
     g.shimmer.forEach((osc, k) =>
       osc.frequency.setTargetAtTime(midiToFrequency(chord[k + 2] + 24), time, 1.2)
+    );
+    g.halo.forEach((osc) =>
+      osc.frequency.setTargetAtTime(midiToFrequency(chord[4] + 12), time, 1.2)
     );
   }
 
@@ -296,18 +347,73 @@ export function createAudioEngine(): AudioEngine {
     overtone.start(time);
     body.stop(time + 0.6);
     overtone.stop(time + 0.6);
+    releaseWhenEnded(body, overtone, overtoneGain, lowpass, envelope);
   }
 
-  function kick(g: AudioGraph, time: number) {
+  function kick(g: AudioGraph, time: number, volume: number) {
     const osc = g.ctx.createOscillator();
     const gain = g.ctx.createGain();
     osc.frequency.setValueAtTime(120, time);
     osc.frequency.exponentialRampToValueAtTime(40, time + 0.25);
-    gain.gain.setValueAtTime(0.22 * g.arpLevel, time);
+    gain.gain.setValueAtTime(volume, time);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.35);
     osc.connect(gain).connect(g.room);
     osc.start(time);
     osc.stop(time + 0.4);
+    releaseWhenEnded(osc, gain);
+  }
+
+  function hat(g: AudioGraph, time: number, volume: number, length: number) {
+    const { ctx } = g;
+    const source = ctx.createBufferSource();
+    source.buffer = g.noise;
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = "highpass";
+    highpass.frequency.value = 7000;
+    const envelope = ctx.createGain();
+    envelope.gain.setValueAtTime(0, time);
+    envelope.gain.linearRampToValueAtTime(volume, time + 0.002);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, time + length);
+    source.connect(highpass).connect(envelope).connect(g.room);
+    source.start(time, Math.random() * 4);
+    source.stop(time + length + 0.02);
+    releaseWhenEnded(source, highpass, envelope);
+  }
+
+  function bass(g: AudioGraph, frequency: number, time: number, volume: number, length: number) {
+    const { ctx } = g;
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.value = frequency;
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.setValueAtTime(520, time);
+    lowpass.frequency.exponentialRampToValueAtTime(180, time + length);
+    const envelope = ctx.createGain();
+    envelope.gain.setValueAtTime(0, time);
+    envelope.gain.linearRampToValueAtTime(volume, time + 0.012);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, time + length);
+    osc.connect(lowpass).connect(envelope).connect(g.room);
+    osc.start(time);
+    osc.stop(time + length + 0.05);
+    releaseWhenEnded(osc, lowpass, envelope);
+  }
+
+  function lead(g: AudioGraph, frequency: number, time: number, volume: number) {
+    const { ctx } = g;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = frequency;
+    const envelope = ctx.createGain();
+    envelope.gain.setValueAtTime(0, time);
+    envelope.gain.linearRampToValueAtTime(volume, time + 0.06);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, time + 1.9);
+    osc.connect(envelope);
+    envelope.connect(g.room);
+    envelope.connect(g.reverb);
+    osc.start(time);
+    osc.stop(time + 2);
+    releaseWhenEnded(osc, envelope);
   }
 
   function schedule() {
@@ -324,10 +430,36 @@ export function createAudioEngine(): AudioEngine {
       const octaveLift = step % 16 >= 8 && step % 32 >= 16 ? 12 : 0;
       const note = chord[ARP_PATTERN[step % 8]] + 12 + octaveLift;
       const skipped = step % 8 === 7 && Math.random() < 0.5;
-      if (g.arpLevel > 0.04 && !skipped) {
-        pluck(g, midiToFrequency(note), time, g.arpLevel * (step % 4 === 0 ? 0.11 : 0.07));
+      const level = (layer: Layer) => layerLevel(layer, g.built);
+      // Rhythm and melody layers stay audible at rest; scrolling still lifts them.
+      const drive = 0.6 + 0.4 * Math.min(1, g.arpLevel);
+
+      const arpVolume = level("arp") * g.arpLevel * (step % 4 === 0 ? 0.11 : 0.07);
+      if (arpVolume > MIN_NOTE_VOLUME && !skipped) {
+        pluck(g, midiToFrequency(note), time, arpVolume);
       }
-      if (step % 16 === 0 && g.arpLevel > 0.3) kick(g, time);
+
+      const kickVolume = level("kick") * 0.22 * Math.max(0.35, Math.min(1, g.arpLevel));
+      if (step % 16 === 0 && kickVolume > MIN_NOTE_VOLUME) kick(g, time, kickVolume);
+
+      const accent = step % 4 === 2;
+      const hatVolume = level("hat") * drive * (accent ? 0.2 : 0.11);
+      if (step % 2 === 1 || accent) {
+        if (hatVolume > MIN_NOTE_VOLUME) hat(g, time, hatVolume, accent ? 0.09 : 0.045);
+      }
+
+      const bassOffset = BASS_PATTERN[step % 16];
+      const bassVolume = level("bass") * drive * (step % 16 === 0 ? 0.085 : 0.06);
+      if (bassOffset !== undefined && bassVolume > MIN_NOTE_VOLUME) {
+        const length = step % 16 === 0 ? 0.8 : 0.4;
+        bass(g, midiToFrequency(chord[0] + bassOffset), time, bassVolume, length);
+      }
+
+      const leadVolume = level("lead") * drive * 0.03;
+      if (step % 8 === 4 && leadVolume > MIN_NOTE_VOLUME) {
+        const leadNote = chord[LEAD_PATTERN[Math.floor(step / 8) % 8]] + 24;
+        lead(g, midiToFrequency(leadNote), time, leadVolume);
+      }
       g.nextStepTime += STEP_SECONDS;
       g.step++;
     }
@@ -431,10 +563,14 @@ export function createAudioEngine(): AudioEngine {
     g.subGain.gain.setTargetAtTime(0.12, time + 0.3, 2);
   }
 
-  function update({ altitude, inside, street, scrollSpeed }: AudioEnvironment) {
+  function update({ altitude, inside, street, scrollSpeed, built }: AudioEnvironment) {
     const g = graph;
     if (!g || !on) return;
     const time = g.ctx.currentTime;
+    const builtTarget = Number.isFinite(built) ? Math.min(1, Math.max(0, built)) : 0;
+    // Eased so a jump between sections fades layers instead of switching them.
+    g.built += (builtTarget - g.built) * 0.04;
+    const arrival = layerLevel("arrival", g.built);
     g.room.frequency.setTargetAtTime(inside ? 1400 : 18000, time, 0.4);
     g.humGain.gain.setTargetAtTime(inside ? 0.025 : 0, time, 0.5);
     g.cityGain.gain.setTargetAtTime(
@@ -444,12 +580,17 @@ export function createAudioEngine(): AudioEngine {
     );
     g.cityFilter.frequency.setTargetAtTime(street ? 520 : 300, time, 0.6);
     g.windGain.gain.setTargetAtTime(altitude * 0.16, time, 0.8);
-    g.shimmerGain.gain.setTargetAtTime(0.15 + altitude * 0.7, time, 1.2);
+    g.shimmerGain.gain.setTargetAtTime(
+      0.08 + g.built * 0.07 + arrival * 0.3 + altitude * 0.7,
+      time,
+      1.2
+    );
     g.padFilter.frequency.setTargetAtTime(
-      600 + altitude * 1600 + (inside ? -250 : 0),
+      600 + altitude * 1600 + arrival * 900 + (inside ? -250 : 0),
       time,
       0.8
     );
+    g.haloGain.gain.setTargetAtTime(arrival * 0.03, time, 1.5);
     const arpTarget = 0.22 + Math.min(0.8, scrollSpeed * 35);
     g.arpLevel += (arpTarget - g.arpLevel) * 0.05;
     const carDue = time - g.lastCarTime > 2.2 && Math.random() < 0.012;

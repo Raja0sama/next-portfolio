@@ -1,0 +1,13 @@
+.bar{position:fixed;right:clamp(16px,3vw,32px);bottom:12px;z-index:3;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;max-width:calc(100vw - 150px);font:500 12px "IBM Plex Mono",monospace;transition:opacity 1.2s}
+.concealed{opacity:0;pointer-events:none}
+.bar button{background:rgba(10,14,26,.6);border:1px solid rgba(169,200,255,.4);color:var(--cy);padding:8px 12px;min-height:36px;font:inherit;cursor:pointer;backdrop-filter:blur(6px)}
+.bar button:hover{border-color:var(--cy)}
+.bar button[aria-pressed="true"],.bar .primary{background:#a9c8ff;color:#0a1020;border-color:#a9c8ff}
+.bar kbd{font:inherit;opacity:.7;margin-left:4px}
+.hint{color:var(--dim);margin-right:6px;letter-spacing:.06em}
+.hint b{color:#f6d98b;font-weight:500}
+.name{display:flex;gap:6px}
+.name input{width:150px;min-height:36px;padding:0 10px;background:rgba(10,14,26,.8);border:1px solid var(--cy);color:var(--ink);font:inherit;text-transform:uppercase}
+.hover{position:fixed;left:50%;top:112px;z-index:3;transform:translate(-50%,-6px);opacity:0;transition:.2s;pointer-events:none;padding:6px 14px;border:1px solid #f6d98b;background:rgba(10,14,26,.75);color:#f6d98b;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.hoverOn{opacity:1;transform:translate(-50%,0)}
+@media (max-width:700px){.bar{left:12px;right:12px;bottom:40px;max-width:none}}

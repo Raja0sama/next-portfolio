@@ -18,15 +18,18 @@ const KEYFRAMES: [number, Point, Point][] = [
   [0.75, [90, 39, -162.5], [90, 39, -180]],
   [0.833, [87.6, 39.5, -171.5], [85, 38.6, -181.6]],
   [0.917, [93, 39.3, -187], [93, 41, -260]],
-  [0.955, [93, 45, -214], [80, 80, -400]],
-  [1, [60, 190, -330], [-120, 420, -1100]],
+  [0.945, [93, 46, -216], [85, 60, -330]],
+  // Out of the window, then turn around over the far end of the avenue to look back at the city.
+  [0.965, [80, 110, -330], [-60, 60, -340]],
+  [0.985, [78, 180, -440], [0, 40, -250]],
+  [1, [84, 215, -545], [0, 34, -150]],
 ];
 
 const positionCurve = new THREE.CatmullRomCurve3(
-  KEYFRAMES.map((keyframe) => new THREE.Vector3(...keyframe[1]))
+  KEYFRAMES.map((keyframe) => new THREE.Vector3(...keyframe[1])),
 );
 const targetCurve = new THREE.CatmullRomCurve3(
-  KEYFRAMES.map((keyframe) => new THREE.Vector3(...keyframe[2]))
+  KEYFRAMES.map((keyframe) => new THREE.Vector3(...keyframe[2])),
 );
 
 export const MONITOR_VIEW_POSITION = new THREE.Vector3(85, 38.6, -179.1);
@@ -45,7 +48,7 @@ function toCurveParameter(progress: number): number {
 export function sampleCameraPath(
   progress: number,
   position: THREE.Vector3,
-  target: THREE.Vector3
+  target: THREE.Vector3,
 ): void {
   const u = toCurveParameter(progress);
   positionCurve.getPoint(u, position);
@@ -55,13 +58,13 @@ export function sampleCameraPath(
 export function sampleOrbit(
   time: number,
   position: THREE.Vector3,
-  target: THREE.Vector3
+  target: THREE.Vector3,
 ): void {
   const angle = time * 0.07 + 0.6;
   position.set(
     Math.sin(angle) * 300,
     140 + Math.sin(time * 0.2) * 20,
-    -120 + Math.cos(angle) * 300
+    -120 + Math.cos(angle) * 300,
   );
   target.set(0, 40, -160);
 }

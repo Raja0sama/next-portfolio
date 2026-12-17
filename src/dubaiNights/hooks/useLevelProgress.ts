@@ -20,6 +20,7 @@ export interface LevelProgress {
   unlockedCount: number;
   missionComplete: boolean;
   registerSection(level: number): RefCallback<HTMLElement>;
+  scrollToLevel(level: number): void;
 }
 
 interface Options {
@@ -57,6 +58,13 @@ export function useLevelProgress(options: Options): LevelProgress {
     return callback;
   }, []);
 
+  const scrollToLevel = useCallback((level: number) => {
+    sections.current[level]?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+  }, []);
+
   useEffect(() => {
     if (!enabled) return;
     let current = -1;
@@ -69,7 +77,7 @@ export function useLevelProgress(options: Options): LevelProgress {
       setTimer(
         "objective",
         () => setObjective({ level, visible: false }),
-        OBJECTIVE_MS
+        OBJECTIVE_MS,
       );
 
       if (unlocked.current.has(level)) return;
@@ -80,7 +88,7 @@ export function useLevelProgress(options: Options): LevelProgress {
       setTimer(
         "unlock",
         () => setUnlock({ level, count, visible: false }),
-        UNLOCK_MS
+        UNLOCK_MS,
       );
       handlers.current.onUnlock(level);
 
@@ -91,7 +99,7 @@ export function useLevelProgress(options: Options): LevelProgress {
             setMissionComplete(true);
             setTimer("mission", () => setMissionComplete(false), MISSION_MS);
           },
-          MISSION_DELAY_MS
+          MISSION_DELAY_MS,
         );
       }
     };
@@ -106,7 +114,7 @@ export function useLevelProgress(options: Options): LevelProgress {
           enter(level);
         });
       },
-      { threshold: 0.45 }
+      { threshold: 0.45 },
     );
     sections.current.forEach((section) => section && observer.observe(section));
     return () => observer.disconnect();
@@ -119,5 +127,6 @@ export function useLevelProgress(options: Options): LevelProgress {
     unlockedCount,
     missionComplete,
     registerSection,
+    scrollToLevel,
   };
 }

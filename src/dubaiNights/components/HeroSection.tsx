@@ -17,7 +17,10 @@ export default function HeroSection({ level }: { level: number }) {
         Creator of Vibex and open-source tools with 760+ GitHub stars.
       </Decrypt>
       <p className={styles.note}>
-        Scroll to fly in ↓ · collect all 7 achievements
+        Scroll to start building ↓ · 14 blocks to compile
+      </p>
+      <p className={styles.note}>
+        Hold W to drive · ← → to change lanes · 5 tokens are hidden in the city
       </p>
     </Section>
   );

@@ -5,7 +5,9 @@
 .sound{pointer-events:auto;background:transparent;border:1px solid rgba(169,200,255,.4);color:var(--cy);padding:10px 14px;min-height:44px;cursor:pointer}
 .concealed .sound{pointer-events:none}
 
-.dots{position:absolute;right:clamp(12px,2vw,24px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+.dots{position:absolute;right:clamp(6px,1.5vw,18px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
+.dotButton{pointer-events:auto;background:none;border:0;padding:5px 6px;cursor:pointer;display:block}
+.dotButton:hover .dot{background:rgba(169,200,255,.5)}
 .dot{width:8px;height:8px;border:1px solid var(--cy);display:block;transition:background .3s}
 .dotOn{background:var(--cy)}
 
@@ -29,8 +31,9 @@
 
 .mission{position:absolute;left:0;right:0;top:30%;text-align:center;opacity:0;transform:scale(1.15);transition:opacity .4s,transform .6s cubic-bezier(.2,1.4,.4,1)}
 .missionOn{opacity:1;transform:none}
-.mission h3{margin:0;line-height:1.05;font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:clamp(34px,7vw,76px);color:var(--yl);-webkit-text-stroke:2px #000;text-shadow:4px 4px 0 #000,0 0 30px rgba(243,230,0,.4);font-style:italic}
-.mission span{display:inline-block;margin-top:8px;background:#000;color:#fff;padding:4px 12px;font-size:14px}
+.mission{background:radial-gradient(ellipse at center,rgba(4,6,14,.65),transparent 70%);padding:10px 0}
+.mission h3{margin:0;line-height:1.05;font-family:"Unbounded",sans-serif;font-weight:300;font-size:clamp(30px,6vw,64px);letter-spacing:.06em;color:#f6d98b;text-shadow:0 0 30px rgba(255,180,70,.6)}
+.mission span{display:block;margin-top:8px;font-family:"IBM Plex Mono",monospace;color:#d6deef;letter-spacing:.3em;font-size:13px}
 
 .use{position:absolute;left:50%;bottom:clamp(40px,9vh,90px);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;background:#a9c8ff;color:#0a1020;border:0;border-radius:3px;padding:12px 20px;min-height:44px;font:600 15px "Manrope",sans-serif;cursor:pointer;display:flex;gap:10px;align-items:center;box-shadow:0 0 30px rgba(169,200,255,.45)}
 .use kbd{font:500 12px "IBM Plex Mono",monospace;border:1px solid #0a1020;border-radius:3px;padding:1px 6px}

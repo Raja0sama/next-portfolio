@@ -23,7 +23,7 @@ export const levels: Level[] = [
     isChapter: true,
   })),
   area("Home Office", "Step inside my place"),
-  area("Night Sky", "Start a co-op mission"),
+  area("First Light", "Start a co-op mission"),
 ];
 
 export const FIRST_CHAPTER_LEVEL = 3;

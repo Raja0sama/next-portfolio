@@ -1,9 +1,16 @@
 import Head from "next/head";
 import DubaiNights from "../dubaiNights/DubaiNights";
 import type { PostSummary } from "../dubaiNights/posts";
+import { fetchGithubStars } from "../dubaiNights/server/github";
 import { fetchPostSummaries } from "../dubaiNights/server/posts";
 
-const Home = ({ posts }: { posts: PostSummary[] }) => (
+const Home = ({
+  posts,
+  stars,
+}: {
+  posts: PostSummary[];
+  stars: number | null;
+}) => (
   <>
     <Head>
       <link
@@ -11,15 +18,20 @@ const Home = ({ posts }: { posts: PostSummary[] }) => (
         rel="stylesheet"
       />
     </Head>
-    <DubaiNights posts={posts} />
+    <DubaiNights posts={posts} stars={stars} />
   </>
 );
 export default Home;
 
 export async function getStaticProps() {
+  const [posts, stars] = await Promise.all([
+    fetchPostSummaries(),
+    fetchGithubStars(),
+  ]);
   return {
     props: {
-      posts: await fetchPostSummaries(),
+      posts,
+      stars,
       metaTitle: "Raja Osama · Dubai Nights",
       metaDescription:
         "Raja Osama is an AI engineer and technical lead in Dubai. He architects systems, leads teams and ships AI to production.",

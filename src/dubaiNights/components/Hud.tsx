@@ -12,6 +12,7 @@ const SOUND_LABELS: Record<SoundState, string> = {
 };
 
 export interface Toast {
+  label?: string;
   text: string;
   visible: boolean;
 }
@@ -35,8 +36,14 @@ export default function Hud({
   onToggleSound,
   onUseComputer,
 }: HudProps) {
-  const { activeLevel, objective, unlock, unlockedCount, missionComplete } =
-    progress;
+  const {
+    activeLevel,
+    objective,
+    unlock,
+    unlockedCount,
+    missionComplete,
+    scrollToLevel,
+  } = progress;
   const levelNumber = String(Math.max(activeLevel, 0) + 1).padStart(2, "0");
 
   return (
@@ -45,28 +52,38 @@ export default function Hud({
         <span>
           <b>RAJA OSAMA</b> · DUBAI NIGHTS
         </span>
-        <span>LEVEL {levelNumber}</span>
+        <span>BLOCK {levelNumber}</span>
         <button className={styles.sound} type="button" onClick={onToggleSound}>
           {SOUND_LABELS[sound]}
         </button>
       </div>
 
       <div className={styles.dots}>
-        {levels.map((_, level) => (
-          <span
+        {levels.map(({ achievement }, level) => (
+          <button
             key={level}
-            className={cx(styles.dot, level === activeLevel && styles.dotOn)}
-          />
+            type="button"
+            className={styles.dotButton}
+            aria-label={`Go to ${achievement}`}
+            aria-current={level === activeLevel ? "step" : undefined}
+            title={achievement}
+            tabIndex={concealed ? -1 : 0}
+            onClick={() => scrollToLevel(level)}
+          >
+            <span
+              className={cx(styles.dot, level === activeLevel && styles.dotOn)}
+            />
+          </button>
         ))}
       </div>
 
       <div className={cx(styles.toast, toast.visible && styles.toastOn)}>
-        <b>Achievement unlocked</b>
+        <b>{toast.label ?? "Easter egg"}</b>
         <span>{toast.text}</span>
       </div>
 
       <div className={styles.progress}>
-        PROGRESS <span className={styles.progressCount}>{unlockedCount}</span>/
+        BUILT <span className={styles.progressCount}>{unlockedCount}</span>/
         {levels.length}
       </div>
 
@@ -77,8 +94,8 @@ export default function Hud({
           {unlock &&
             `${
               levels[unlock.level].isChapter
-                ? `CHAPTER ${unlock.level - FIRST_CHAPTER_LEVEL + 1} UNLOCKED`
-                : "AREA DISCOVERED"
+                ? `CHAPTER ${unlock.level - FIRST_CHAPTER_LEVEL + 1} COMPILED`
+                : "DISTRICT ONLINE"
             } · ${unlock.count} / ${levels.length}`}
         </small>
         <div className={styles.rule} />
@@ -87,16 +104,16 @@ export default function Hud({
       <div
         className={cx(
           styles.objective,
-          objective?.visible && styles.objectiveOn
+          objective?.visible && styles.objectiveOn,
         )}
       >
-        <b>OBJECTIVE UPDATED</b>
+        <b>NOW BUILDING</b>
         <span>{objective && levels[objective.level].objective}</span>
       </div>
 
       <div className={cx(styles.mission, missionComplete && styles.missionOn)}>
-        <h3>MISSION COMPLETE</h3>
-        <span>RESPECT +100 · ALL AREAS DISCOVERED</span>
+        <h3>CITY DEPLOYED</h3>
+        <span>ALL {levels.length} BLOCKS LIVE</span>
       </div>
 
       <button

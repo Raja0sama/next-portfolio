@@ -48,7 +48,14 @@ function layOutBlocks(): { blocks: Block[]; beaconPositions: number[] } {
         const tier3 = tier2 * 0.5;
         const spire = 18 + hash(z * 5) * 20;
         const top = height + tier2 + tier3;
-        blocks.push([blockX, blockZ, width * 0.45, tier3, depth * 0.45, height + tier2]);
+        blocks.push([
+          blockX,
+          blockZ,
+          width * 0.45,
+          tier3,
+          depth * 0.45,
+          height + tier2,
+        ]);
         blocks.push([blockX, blockZ, 0.35, spire, 0.35, top]);
         beaconPositions.push(blockX, top + 20 + hash(z * 5) * 18, blockZ);
       } else {
@@ -63,13 +70,16 @@ function layOutBlocks(): { blocks: Block[]; beaconPositions: number[] } {
     [90, -185, 24, 58, 34, 42],
     [90, -185, 17, 8, 25, 100],
     [78.6, -182, 1.2, 6, 28, 36],
-    [101.4, -182, 1.2, 6, 28, 36]
+    [101.4, -182, 1.2, 6, 28, 36],
   );
 
   return { blocks, beaconPositions };
 }
 
-function createBuildings(uniforms: SceneUniforms, blocks: Block[]): THREE.InstancedMesh {
+function createBuildings(
+  uniforms: SceneUniforms,
+  blocks: Block[],
+): THREE.InstancedMesh {
   const geometry = new THREE.BoxGeometry(1, 1, 1);
   geometry.translate(0, 0.5, 0);
   const material = new THREE.ShaderMaterial({
@@ -87,9 +97,15 @@ function createBuildings(uniforms: SceneUniforms, blocks: Block[]): THREE.Instan
   return buildings;
 }
 
-function createRooftopBeacons(uniforms: SceneUniforms, positions: number[]): THREE.Points {
+function createRooftopBeacons(
+  uniforms: SceneUniforms,
+  positions: number[],
+): THREE.Points {
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3),
+  );
   const beacons = new THREE.Points(
     geometry,
     new THREE.ShaderMaterial({
@@ -99,7 +115,7 @@ function createRooftopBeacons(uniforms: SceneUniforms, positions: number[]): THR
       blending: THREE.AdditiveBlending,
       vertexShader: rooftopBeaconVertexShader,
       fragmentShader: rooftopBeaconFragmentShader,
-    })
+    }),
   );
   beacons.frustumCulled = false;
   return beacons;
@@ -107,12 +123,12 @@ function createRooftopBeacons(uniforms: SceneUniforms, positions: number[]): THR
 
 function createGround(uniforms: SceneUniforms): THREE.Mesh {
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(900, 900),
+    new THREE.PlaneGeometry(6000, 6000),
     new THREE.ShaderMaterial({
       uniforms,
       vertexShader: groundVertexShader,
       fragmentShader: groundFragmentShader,
-    })
+    }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.z = -150;
@@ -136,36 +152,76 @@ function addLights(scene: THREE.Scene): void {
 function addKerbStrips(scene: THREE.Scene): void {
   const material = new THREE.MeshBasicMaterial({ color: 0xbcd4ff });
   [-11, 11].forEach((x) => {
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.05, 380), material);
+    const strip = new THREE.Mesh(
+      new THREE.BoxGeometry(0.15, 0.05, 380),
+      material,
+    );
     strip.position.set(x, 0.03, -150);
     scene.add(strip);
   });
 }
 
-function addSignalTower(scene: THREE.Scene, uniforms: SceneUniforms): City {
-  const tower = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.6, 4, 90, 8),
-    new THREE.MeshStandardMaterial({ color: 0x0b0f14, metalness: 0.8, roughness: 0.4 })
-  );
-  tower.position.set(0, 45, -360);
+// [width, height] of each setback, from the podium up.
+const LANDMARK_TIERS: [number, number][] = [
+  [44, 62],
+  [38, 56],
+  [32, 52],
+  [26, 48],
+  [20, 46],
+  [15, 44],
+  [10, 42],
+  [6, 40],
+  [3, 36],
+];
+const LANDMARK_X = 0;
+const LANDMARK_Z = -490;
+const NEEDLE_HEIGHT = 60;
 
-  const annexGeometry = new THREE.BoxGeometry(40, 60, 30);
-  annexGeometry.translate(0, 30, 0);
+// The tallest tower in the city, closing the view down the avenue. It is the last thing built.
+function addLandmark(scene: THREE.Scene, uniforms: SceneUniforms): City {
+  const tierGeometry = new THREE.BoxGeometry(1, 1, 1);
+  tierGeometry.translate(0, 0.5, 0);
+  const material = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: buildingVertexShader(false),
+    // It has to read from the far end of the avenue, so the haze only half reaches it.
+    fragmentShader: buildingFragmentShader.replace(
+      "fogD*fogD*vD*vD",
+      "fogD*fogD*vD*vD*.1",
+    ),
+  });
+
+  let top = 0;
+  LANDMARK_TIERS.forEach(([width, height], i) => {
+    const tier = new THREE.Mesh(tierGeometry, material);
+    tier.scale.set(width, height, width);
+    tier.position.set(LANDMARK_X + ((i % 3) - 1) * 1.5, top, LANDMARK_Z);
+    scene.add(tier);
+    top += height;
+  });
+  const needle = new THREE.Mesh(tierGeometry, material);
+  needle.scale.set(0.8, NEEDLE_HEIGHT, 0.8);
+  needle.position.set(LANDMARK_X, top, LANDMARK_Z);
+  top += NEEDLE_HEIGHT;
+
+  const annexGeometry = new THREE.BoxGeometry(1, 1, 1);
+  annexGeometry.translate(0, 0.5, 0);
   const annex = new THREE.Mesh(
     annexGeometry,
     new THREE.ShaderMaterial({
       uniforms,
       vertexShader: buildingVertexShader(false),
       fragmentShader: buildingFragmentShader,
-    })
+    }),
   );
+  annex.scale.set(40, 60, 30);
   annex.position.set(28, 0, -318);
 
   const towerBeacon = new THREE.Mesh(
-    new THREE.SphereGeometry(2.2, 24, 16),
-    new THREE.MeshBasicMaterial({ color: 0xdde8ff })
+    new THREE.SphereGeometry(2.6, 24, 16),
+    new THREE.MeshBasicMaterial({ color: 0xdde8ff, fog: false }),
   );
-  towerBeacon.position.set(0, 92, -360);
+  towerBeacon.position.set(LANDMARK_X, top + 2, LANDMARK_Z);
 
   const beam = new THREE.Mesh(
     new THREE.CylinderGeometry(0.6, 3, 260, 16, 1, true),
@@ -176,18 +232,23 @@ function addSignalTower(scene: THREE.Scene, uniforms: SceneUniforms): City {
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
-    })
+      fog: false,
+    }),
   );
-  beam.position.set(0, 222, -360);
+  beam.position.set(LANDMARK_X, top + 132, LANDMARK_Z);
 
   const towerHalo = new THREE.Mesh(
-    new THREE.TorusGeometry(6, 0.08, 6, 64),
-    new THREE.MeshBasicMaterial({ color: 0xdde8ff, transparent: true })
+    new THREE.TorusGeometry(6, 0.1, 6, 64),
+    new THREE.MeshBasicMaterial({
+      color: 0xdde8ff,
+      transparent: true,
+      fog: false,
+    }),
   );
   towerHalo.position.copy(towerBeacon.position);
   towerHalo.rotation.x = Math.PI / 2;
 
-  scene.add(tower, annex, towerBeacon, beam, towerHalo);
+  scene.add(needle, annex, towerBeacon, beam, towerHalo);
   return { towerBeacon, towerHalo };
 }
 
@@ -196,21 +257,27 @@ export function createCity(scene: THREE.Scene, uniforms: SceneUniforms): City {
   scene.add(
     createBuildings(uniforms, blocks),
     createRooftopBeacons(uniforms, beaconPositions),
-    createGround(uniforms)
+    createGround(uniforms),
   );
   addLights(scene);
   addKerbStrips(scene);
-  return addSignalTower(scene, uniforms);
+  return addLandmark(scene, uniforms);
 }
 
 export function addPalms(scene: THREE.Scene): void {
-  const material = new THREE.MeshBasicMaterial({ color: 0x07040d, side: THREE.DoubleSide });
+  const material = new THREE.MeshBasicMaterial({
+    color: 0x07040d,
+    side: THREE.DoubleSide,
+  });
   for (let i = 0; i < 18; i++) {
     const side = i % 2 ? 1 : -1;
     const palm = new THREE.Group();
     const height = 8 + hash(i * 3.9) * 4;
 
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.32, height, 6), material);
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16, 0.32, height, 6),
+      material,
+    );
     trunk.position.y = height / 2;
     palm.add(trunk);
 
@@ -232,7 +299,10 @@ export function addPalms(scene: THREE.Scene): void {
   }
 }
 
-export function addStreetLamps(scene: THREE.Scene, uniforms: SceneUniforms): void {
+export function addStreetLamps(
+  scene: THREE.Scene,
+  uniforms: SceneUniforms,
+): void {
   // [x, z, rotation y]
   const placements: [number, number, number][] = [];
   for (let i = 0; i < 14; i++) {
@@ -263,9 +333,15 @@ export function addStreetLamps(scene: THREE.Scene, uniforms: SceneUniforms): voi
   placements.forEach(([x, z, rotationY]) => {
     const lamp = new THREE.Group();
 
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 7, 8), poleMaterial);
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.13, 7, 8),
+      poleMaterial,
+    );
     pole.position.y = 3.5;
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.08), poleMaterial);
+    const arm = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 0.08, 0.08),
+      poleMaterial,
+    );
     arm.position.set(0.8, 7, 0);
     const head = new THREE.Mesh(
       new THREE.BoxGeometry(0.7, 0.12, 0.3),
@@ -275,7 +351,7 @@ export function addStreetLamps(scene: THREE.Scene, uniforms: SceneUniforms): voi
         metalness: 0.05,
         emissive: 0xdfe8ff,
         emissiveIntensity: 2.5,
-      })
+      }),
     );
     head.position.set(1.5, 6.92, 0);
     lamp.add(pole, arm, head);
@@ -291,7 +367,10 @@ export function addStreetLamps(scene: THREE.Scene, uniforms: SceneUniforms): voi
   });
 
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(glowPositions, 3));
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(glowPositions, 3),
+  );
   const glowPoints = new THREE.Points(
     geometry,
     new THREE.ShaderMaterial({
@@ -301,7 +380,7 @@ export function addStreetLamps(scene: THREE.Scene, uniforms: SceneUniforms): voi
       blending: THREE.AdditiveBlending,
       vertexShader: lampGlowVertexShader,
       fragmentShader: lampGlowFragmentShader,
-    })
+    }),
   );
   glowPoints.frustumCulled = false;
   scene.add(glowPoints);

@@ -7,6 +7,7 @@ import Hud, { SoundState, Toast } from "./components/Hud";
 import Intro from "./components/Intro";
 import OriginSection from "./components/OriginSection";
 import StackSection from "./components/StackSection";
+import Toolbar, { NAME_MAX_LENGTH } from "./components/Toolbar";
 import Computer from "./computer";
 import { PageContext, PageContextValue } from "./context";
 import { PostsContext, PostSummary } from "./posts";
@@ -23,16 +24,47 @@ import {
 } from "./hooks/useReducedMotion";
 import { useTimers } from "./hooks/useTimers";
 import { createScene } from "./scene";
-import type { SceneHandle } from "./types";
+import { TOKEN_COUNT } from "./scene/tokens";
+import { readStored, writeStored } from "./storage";
+import type { SceneHandle, TimeOfDay } from "./types";
 
 // Lets the camera start blending in before sections begin reporting.
 const TRACKING_DELAY_MS = 400;
 const TOAST_MS = 1800;
+const TOKEN_TOAST_MS = 4200;
+const TIMES: TimeOfDay[] = ["auto", "dusk", "night", "dawn"];
+
+const readVisited = () => readStored("visited") === "1";
+const readName = () => cleanName(readStored("name") ?? "");
+
+function cleanName(name: string): string {
+  return name
+    .replace(/[^\p{L}\p{N} .&'-]/gu, "")
+    .trim()
+    .slice(0, NAME_MAX_LENGTH)
+    .toUpperCase();
+}
+
+function readTokens(): number[] {
+  try {
+    const ids: unknown = JSON.parse(readStored("tokens") ?? "[]");
+    return Array.isArray(ids)
+      ? ids.filter((id) => Number.isInteger(id) && id >= 0 && id < TOKEN_COUNT)
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof Element && target.closest("input, textarea") !== null;
 
-export default function DubaiNights({ posts }: { posts: PostSummary[] }) {
+interface DubaiNightsProps {
+  posts: PostSummary[];
+  stars: number | null;
+}
+
+export default function DubaiNights({ posts, stars }: DubaiNightsProps) {
   const reducedMotion = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<SceneHandle | null>(null);
@@ -44,6 +76,24 @@ export default function DubaiNights({ posts }: { posts: PostSummary[] }) {
   const [inRoom, setInRoom] = useState(false);
   const [sound, setSound] = useState<SoundState>("off");
   const [toast, setToast] = useState<Toast>({ text: "", visible: false });
+  const [hoverLabel, setHoverLabel] = useState<string | null>(null);
+  const [rain, setRain] = useState(false);
+  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>("auto");
+  const [photoMode, setPhotoMode] = useState(false);
+  const [visitorName, setVisitorName] = useState("");
+  const [tokens, setTokens] = useState<number[]>([]);
+
+  const showToast = useCallback(
+    (text: string, label?: string, ms = TOAST_MS) => {
+      setToast({ text, label, visible: true });
+      setTimer(
+        "toast",
+        () => setToast((prev) => ({ ...prev, visible: false })),
+        ms,
+      );
+    },
+    [setTimer],
+  );
 
   const computer = useComputer(sceneRef);
   const { open: openComputer } = computer;
@@ -56,6 +106,28 @@ export default function DubaiNights({ posts }: { posts: PostSummary[] }) {
     onEnter: glitch,
     onUnlock: chime,
   });
+  const { scrollToLevel } = progress;
+
+  const collect = useCallback(
+    (id: number) => {
+      const stored = readTokens();
+      const found = stored.includes(id) ? stored : [...stored, id];
+      writeStored("tokens", JSON.stringify(found));
+      setTokens(found);
+      const chapter = chapters[id % chapters.length];
+      if (found.length === TOKEN_COUNT) {
+        sceneRef.current?.setGoldCar(true);
+        showToast("Gold car unlocked", "All tokens found", TOKEN_TOAST_MS);
+      } else {
+        showToast(
+          `${chapter.stat} ${chapter.statLabel}`,
+          `Token ${found.length}/${TOKEN_COUNT}`,
+          TOKEN_TOAST_MS,
+        );
+      }
+    },
+    [showToast],
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -64,21 +136,32 @@ export default function DubaiNights({ posts }: { posts: PostSummary[] }) {
     try {
       scene = createScene(canvas, {
         reducedMotion: prefersReducedMotion(),
+        quickIntro: readVisited(),
         onIntroProgress: onProgress,
         onIntroReady: onReady,
         onRoomChange: setInRoom,
         onScreenClick: () => openComputer("blog", 0),
+        stars: stars ?? undefined,
+        visitorName: readName(),
+        collected: readTokens(),
+        onHover: setHoverLabel,
+        onSignClick: (chapter) => scrollToLevel(FIRST_CHAPTER_LEVEL + chapter),
+        onCollect: collect,
       });
     } catch {
       skip();
       return;
     }
     sceneRef.current = scene;
+    const found = readTokens();
+    setTokens(found);
+    setVisitorName(readName());
+    scene.setGoldCar(found.length === TOKEN_COUNT);
     return () => {
       sceneRef.current = null;
       scene.dispose();
     };
-  }, [onProgress, onReady, skip, openComputer]);
+  }, [onProgress, onReady, skip, openComputer, stars, scrollToLevel, collect]);
 
   const applySound = useCallback(
     (scene: SceneHandle) =>
@@ -95,10 +178,13 @@ export default function DubaiNights({ posts }: { posts: PostSummary[] }) {
     if (enteredRef.current) return;
     enteredRef.current = true;
     setEntered(true);
+    writeStored("visited", "1");
     setTimer("tracking", () => setTracking(true), TRACKING_DELAY_MS);
     const scene = sceneRef.current;
     if (!scene) return;
     scene.start();
+    // Phones: tilt to look around and steer. Needs this tap on iOS.
+    if (window.matchMedia("(pointer: coarse)").matches) void scene.enableTilt();
     applySound(scene).then(() => {
       if (sceneRef.current === scene) scene.boom();
     });
@@ -133,21 +219,50 @@ export default function DubaiNights({ posts }: { posts: PostSummary[] }) {
         return;
       }
       const scene = sceneRef.current;
-      if (key !== "r" || !scene) return;
-      const rave = scene.toggleRave();
-      setToast({
-        text: rave ? "Rave mode on" : "Rave mode off",
-        visible: true,
-      });
-      setTimer(
-        "toast",
-        () => setToast((prev) => ({ ...prev, visible: false })),
-        TOAST_MS,
-      );
+      if (!scene) return;
+      if (key === "escape" && photoMode) {
+        scene.setPhotoMode(false);
+        setPhotoMode(false);
+      }
+      if (key === "r")
+        showToast(scene.toggleRave() ? "Rave mode on" : "Rave mode off");
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [entered, canUseComputer, openComputer, setTimer]);
+  }, [entered, canUseComputer, openComputer, showToast, photoMode]);
+
+  const toggleRain = () => {
+    sceneRef.current?.setRain(!rain);
+    setRain(!rain);
+  };
+
+  const cycleTime = () => {
+    const next = TIMES[(TIMES.indexOf(timeOfDay) + 1) % TIMES.length];
+    sceneRef.current?.setTimeOfDay(next);
+    setTimeOfDay(next);
+  };
+
+  const changeName = (raw: string) => {
+    const name = cleanName(raw);
+    writeStored("name", name);
+    setVisitorName(name);
+    sceneRef.current?.setVisitorName(name);
+    if (name) showToast("Look right on the avenue", "Your sign is up", 3200);
+  };
+
+  const changePhotoMode = (on: boolean) => {
+    sceneRef.current?.setPhotoMode(on);
+    setPhotoMode(on);
+  };
+
+  const capture = () => {
+    const image = sceneRef.current?.capture();
+    if (!image) return;
+    const link = document.createElement("a");
+    link.href = image;
+    link.download = "dubai-nights.jpg";
+    link.click();
+  };
 
   const toggleSound = useCallback(() => {
     const scene = sceneRef.current;
@@ -177,8 +292,24 @@ export default function DubaiNights({ posts }: { posts: PostSummary[] }) {
             aria-hidden="true"
           />
           <Intro {...intro.state} dismissed={entered} onDismiss={enter} />
+          <Toolbar
+            key={visitorName}
+            concealed={!entered || computer.state.open}
+            photoMode={photoMode}
+            rain={rain}
+            timeOfDay={timeOfDay}
+            visitorName={visitorName}
+            tokensFound={tokens.length}
+            tokenCount={TOKEN_COUNT}
+            hoverLabel={hoverLabel}
+            onToggleRain={toggleRain}
+            onCycleTime={cycleTime}
+            onNameChange={changeName}
+            onPhotoMode={changePhotoMode}
+            onCapture={capture}
+          />
           <Hud
-            concealed={!entered}
+            concealed={!entered || photoMode}
             progress={progress}
             sound={sound}
             toast={toast}
@@ -186,7 +317,12 @@ export default function DubaiNights({ posts }: { posts: PostSummary[] }) {
             onToggleSound={toggleSound}
             onUseComputer={() => openComputer("blog", 0)}
           />
-          <main className={cx(styles.main, !entered && styles.concealed)}>
+          <main
+            className={cx(
+              styles.main,
+              (!entered || photoMode) && styles.concealed,
+            )}
+          >
             <HeroSection level={0} />
             <OriginSection level={1} />
             <StackSection level={2} />

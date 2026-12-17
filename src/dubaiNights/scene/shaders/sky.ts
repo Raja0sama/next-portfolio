@@ -6,7 +6,7 @@ void main(){
 }`;
 
 export const skyFragmentShader = `
-uniform float t,alt,mat;
+uniform float t,alt,mat,dusk,dawn;
 varying vec3 vP;
 float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -25,8 +25,18 @@ void main(){
  float cl=fbm(vec3(q*1.2+vec2(t*.004,0.),t*.008));
  float cm=smoothstep(.55,.8,cl)*smoothstep(-.01,.08,y)*(1.-smoothstep(.35,.7,y));
  c=mix(c,vec3(.12,.12,.17)+vec3(.12,.08,.1)*(1.-smoothstep(0.,.2,y)),cm*.55);
+ vec2 hd=normalize(d.xz+vec2(0.,1e-4));
+ float west=pow(max(-hd.y,0.),3.);
+ float east=pow(max(hd.y,0.),3.);
+ float low=exp(-abs(y)*11.);
+ float wide=exp(-abs(y)*4.5);
+ c=mix(c,vec3(.1,.055,.13),dusk*.5*(1.-smoothstep(0.,.7,y)));
+ c+=(vec3(1.,.4,.15)*low*.34+vec3(.6,.14,.28)*wide*.12)*west*dusk;
+ c=mix(c,vec3(.06,.085,.16),dawn*.55*(1.-smoothstep(0.,.8,y)));
+ c+=(vec3(1.,.58,.3)*low*.4+vec3(.8,.36,.4)*wide*.13)*east*dawn;
+ float night=1.-.75*max(dusk,dawn);
  vec3 g=floor(d*320.);
- float st=step(.9955,h(g))*smoothstep(.04,.35,y)*(1.-cm);
+ float st=step(.9955,h(g))*smoothstep(.04,.35,y)*(1.-cm)*night;
  vec3 g2=floor(d*900.);
  float st2=step(.998,h(g2))*smoothstep(.1,.5,y);
  c+=vec3(.85,.9,1.)*(st*(.5+.5*sin(t*2.+h(g)*40.))+st2*.45);

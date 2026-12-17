@@ -4,20 +4,17 @@ import styles from "./Section.module.css";
 
 export default function OriginSection({ level }: { level: number }) {
   return (
-    <Section level={level} cardId="LOG://ORIGIN" align="right">
-      <Decrypt className={styles.tag}>
-        Dubai · 2089 · population: thriving
-      </Decrypt>
-      <Decrypt as="h2">Welcome to the future I&apos;m building.</Decrypt>
+    <Section level={level} cardId="ABOUT" align="right">
+      <Decrypt className={styles.tag}>About</Decrypt>
+      <Decrypt as="h2">From Karachi to Dubai</Decrypt>
       <Decrypt as="p">
-        Flying cabs, holo-billboards and way too many towers. Half of it runs
-        on code, and some of that code is mine. Born in Karachi, I wrote my
-        first production apps there, then moved to Dubai to build banking AI,
-        fintech platforms and tools other developers actually star.
+        I grew up in Karachi and shipped my first production apps there. I now
+        live in Dubai, where I have worked on banking, fintech and aviation fuel
+        platforms, and build open-source tools on the side.
       </Decrypt>
       <Decrypt as="p">
-        Off the clock: chasing countries, staring at the stars and writing blog
-        posts on Medium.
+        Outside work I travel, watch the night sky and write about engineering
+        on Medium.
       </Decrypt>
     </Section>
   );

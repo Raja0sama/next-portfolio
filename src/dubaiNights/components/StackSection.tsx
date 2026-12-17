@@ -6,11 +6,11 @@ import styles from "./StackSection.module.css";
 
 export default function StackSection({ level }: { level: number }) {
   return (
-    <Section level={level} cardId="SYS://STACK">
-      <Decrypt className={card.tag}>skill tree unlocked</Decrypt>
-      <Decrypt as="h2">Now advertising: my stack</Decrypt>
+    <Section level={level} cardId="STACK">
+      <Decrypt className={card.tag}>Stack</Decrypt>
+      <Decrypt as="h2">What I work with</Decrypt>
       <Decrypt as="p">
-        Every layer from pixels to pipelines, plus LLMs and trading engines.
+        Front end to back end, plus LLM work and trading systems.
       </Decrypt>
       <div className={styles.chips}>
         {skills.map((skill) => (

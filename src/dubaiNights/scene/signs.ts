@@ -14,9 +14,9 @@ interface SignSpec {
 const VISITOR_SIGN: SignSpec = {
   title: "",
   subtitle: "visiting tonight",
-  position: [9.5, 13, -62],
+  position: [8, 13, -62],
   rotationY: 0,
-  width: 11,
+  width: 9,
   at: 0,
 };
 const OPEN_SOURCE_SIGN = 2;
@@ -24,46 +24,48 @@ const HOVER_SCALE = 1.08;
 
 const FACING_WEST = -Math.PI / 2;
 
+// Buildings start about 11.5 from the centre line of each street, so every sign is sized and
+// placed to hang clear of the facades.
 // One sign per career chapter, placed where the camera is looking when that chapter is read.
 const SIGNS: SignSpec[] = [
   {
     title: "DFM",
     subtitle: "2017 – 2020",
-    position: [-9.5, 13, -100],
+    position: [-6.5, 13, -100],
     rotationY: 0,
-    width: 11,
+    width: 9,
     at: 0.26,
   },
   {
     title: "ATOMPOINT",
     subtitle: "2020 – 2022",
-    position: [9.5, 13, -140],
+    position: [8, 13, -136],
     rotationY: 0,
-    width: 11,
+    width: 9,
     at: 0.33,
   },
   {
     title: "OPEN SOURCE",
-    subtitle: "760+ stars",
-    position: [34, 13, -140.5],
+    subtitle: "750+ stars",
+    position: [34, 13, -143.5],
     rotationY: FACING_WEST,
-    width: 11,
+    width: 9,
     at: 0.41,
   },
   {
     title: "RN-FOREGROUND",
     subtitle: "since 2020",
-    position: [56, 13, -159.5],
+    position: [56, 13, -157],
     rotationY: FACING_WEST,
-    width: 11,
+    width: 9,
     at: 0.48,
   },
   {
     title: "ALBATHA NEXT",
     subtitle: "2022 – 2023",
-    position: [76, 13, -140.5],
+    position: [76, 13, -143.5],
     rotationY: FACING_WEST,
-    width: 11,
+    width: 9,
     at: 0.55,
   },
   {
@@ -77,7 +79,7 @@ const SIGNS: SignSpec[] = [
   {
     title: "HUDDEX · LYNQET",
     subtitle: "2024 – 2025",
-    position: [71, 41, -262],
+    position: [71, 41, -258.5],
     rotationY: 0,
     width: 17,
     at: 0.7,
@@ -85,7 +87,7 @@ const SIGNS: SignSpec[] = [
   {
     title: "FUELPASS",
     subtitle: "2025 – now",
-    position: [90, 41, -262],
+    position: [90, 41, -258.5],
     rotationY: 0,
     width: 17,
     at: 0.77,
@@ -93,7 +95,7 @@ const SIGNS: SignSpec[] = [
   {
     title: "VIBEX",
     subtitle: "2026",
-    position: [109, 41, -262],
+    position: [109, 41, -258.5],
     rotationY: 0,
     width: 17,
     at: 0.84,

@@ -1,0 +1,12 @@
+.overlay{position:fixed;inset:0;z-index:4;font:500 13px "IBM Plex Mono",monospace;color:#d6deef;touch-action:none;user-select:none}
+.stats{position:absolute;top:18px;left:0;right:0;display:flex;justify-content:center;gap:clamp(16px,4vw,48px);letter-spacing:.16em}
+.stats b{color:#f6d98b;font:500 22px "Unbounded",sans-serif;margin-left:6px}
+.help{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;color:var(--dim)}
+.touch{display:none}
+@media (pointer:coarse){.keys{display:none}.touch{display:inline}}
+.overlay button{background:rgba(10,14,26,.6);border:1px solid rgba(169,200,255,.4);color:var(--cy);padding:10px 16px;min-height:44px;font:inherit;cursor:pointer}
+.overlay kbd{font:inherit;opacity:.7;margin-left:4px}
+.over{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center;padding:28px 32px;min-width:min(340px,86vw);background:rgba(6,9,18,.82);border:1px solid #f6d98b;backdrop-filter:blur(8px)}
+.over h3{margin:0;font:300 clamp(26px,5vw,40px) "Unbounded",sans-serif;letter-spacing:.06em;color:#f6d98b}
+.over p{margin:0 0 8px}
+.over .primary{background:#f6d98b;border-color:#f6d98b;color:#0a1020}

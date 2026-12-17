@@ -18,7 +18,7 @@ export default function Intro({
   const percent = stage ? stage.progress * 100 : 0;
   const status = stage
     ? `${stage.step} · ${stage.label} · ${Math.round(percent)}%`
-    : "CONSTRUCTING WORLD · 0%";
+    : "LOADING · 0%";
 
   return (
     <div
@@ -37,7 +37,7 @@ export default function Intro({
       <div className={cx(styles.title, titleShown && styles.titleShown)}>
         <div className={styles.rule} />
         <h1>RAJA OSAMA</h1>
-        <p>LEAD ENGINEER · DUBAI</p>
+        <p>TECHNICAL LEAD · DUBAI</p>
         <div className={styles.rule} />
       </div>
       <div className={cx(styles.prompt, promptShown && styles.promptShown)}>

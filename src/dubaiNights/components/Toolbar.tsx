@@ -26,6 +26,7 @@ interface ToolbarProps {
   onNameChange(name: string): void;
   onPhotoMode(on: boolean): void;
   onCapture(): void;
+  onStartRun(): void;
 }
 
 export default function Toolbar({
@@ -42,6 +43,7 @@ export default function Toolbar({
   onNameChange,
   onPhotoMode,
   onCapture,
+  onStartRun,
 }: ToolbarProps) {
   const [naming, setNaming] = useState(false);
   const [draft, setDraft] = useState(visitorName);
@@ -71,7 +73,10 @@ export default function Toolbar({
   return (
     <>
       <div
-        className={cx(styles.hover, hoverLabel !== null && !concealed && styles.hoverOn)}
+        className={cx(
+          styles.hover,
+          hoverLabel !== null && !concealed && styles.hoverOn,
+        )}
         aria-hidden="true"
       >
         {hoverLabel}
@@ -108,6 +113,9 @@ export default function Toolbar({
         </button>
         <button type="button" onClick={() => onPhotoMode(true)}>
           Photo
+        </button>
+        <button type="button" onClick={onStartRun}>
+          Skyline run
         </button>
       </div>
     </>

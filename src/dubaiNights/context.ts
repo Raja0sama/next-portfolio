@@ -7,6 +7,7 @@ export interface PageContextValue {
   registerSection(level: number): RefCallback<HTMLElement>;
   openComputer(app: ComputerAppId, post?: number): void;
   glitch(): void;
+  startRun(): void;
 }
 
 export const PageContext = createContext<PageContextValue | null>(null);

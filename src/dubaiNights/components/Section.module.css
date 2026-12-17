@@ -19,3 +19,6 @@
 .chapter .card{max-width:620px;opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1s cubic-bezier(.2,.8,.2,1)}
 .chapter.inView .card{opacity:1;transform:none}
 .chapter h2{font-size:clamp(26px,4.2vw,42px);margin:14px 0 6px}
+
+.run{margin-top:18px;width:100%;min-height:48px;padding:12px 18px;background:linear-gradient(90deg,rgba(246,217,139,.16),rgba(246,217,139,.04));border:1px solid #f6d98b;color:#f6d98b;font:500 14px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left}
+.run:hover{background:rgba(246,217,139,.24)}

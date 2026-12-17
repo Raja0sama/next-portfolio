@@ -7,6 +7,7 @@ import Hud, { SoundState, Toast } from "./components/Hud";
 import Intro from "./components/Intro";
 import OriginSection from "./components/OriginSection";
 import StackSection from "./components/StackSection";
+import RunOverlay from "./components/RunOverlay";
 import Toolbar, { NAME_MAX_LENGTH } from "./components/Toolbar";
 import Computer from "./computer";
 import { PageContext, PageContextValue } from "./context";
@@ -26,7 +27,7 @@ import { useTimers } from "./hooks/useTimers";
 import { createScene } from "./scene";
 import { TOKEN_COUNT } from "./scene/tokens";
 import { readStored, writeStored } from "./storage";
-import type { SceneHandle, TimeOfDay } from "./types";
+import type { RunState, SceneHandle, TimeOfDay } from "./types";
 
 // Lets the camera start blending in before sections begin reporting.
 const TRACKING_DELAY_MS = 400;
@@ -82,6 +83,8 @@ export default function DubaiNights({ posts, stars }: DubaiNightsProps) {
   const [photoMode, setPhotoMode] = useState(false);
   const [visitorName, setVisitorName] = useState("");
   const [tokens, setTokens] = useState<number[]>([]);
+  const [run, setRun] = useState<RunState | null>(null);
+  const [bestRun, setBestRun] = useState(0);
 
   const showToast = useCallback(
     (text: string, label?: string, ms = TOAST_MS) => {
@@ -116,8 +119,8 @@ export default function DubaiNights({ posts, stars }: DubaiNightsProps) {
       setTokens(found);
       const chapter = chapters[id % chapters.length];
       if (found.length === TOKEN_COUNT) {
-        sceneRef.current?.setGoldCar(true);
-        showToast("Gold car unlocked", "All tokens found", TOKEN_TOAST_MS);
+        sceneRef.current?.setGoldShip(true);
+        showToast("Gold ship unlocked", "All tokens found", TOKEN_TOAST_MS);
       } else {
         showToast(
           `${chapter.stat} ${chapter.statLabel}`,
@@ -147,6 +150,7 @@ export default function DubaiNights({ posts, stars }: DubaiNightsProps) {
         onHover: setHoverLabel,
         onSignClick: (chapter) => scrollToLevel(FIRST_CHAPTER_LEVEL + chapter),
         onCollect: collect,
+        onRunUpdate: setRun,
       });
     } catch {
       skip();
@@ -156,7 +160,8 @@ export default function DubaiNights({ posts, stars }: DubaiNightsProps) {
     const found = readTokens();
     setTokens(found);
     setVisitorName(readName());
-    scene.setGoldCar(found.length === TOKEN_COUNT);
+    scene.setGoldShip(found.length === TOKEN_COUNT);
+    setBestRun(Number(readStored("best-run")) || 0);
     return () => {
       sceneRef.current = null;
       scene.dispose();
@@ -231,6 +236,45 @@ export default function DubaiNights({ posts, stars }: DubaiNightsProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [entered, canUseComputer, openComputer, showToast, photoMode]);
 
+  const startRun = useCallback(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    scene.setPhotoMode(false);
+    setPhotoMode(false);
+    scene.startRun();
+    setRun({ score: 0, speed: 0, over: false });
+  }, []);
+
+  const stopRun = useCallback(() => {
+    sceneRef.current?.stopRun();
+    setRun(null);
+  }, []);
+
+  const runScore = run?.over ? run.score : 0;
+  useEffect(() => {
+    if (runScore <= bestRun) return;
+    setBestRun(runScore);
+    writeStored("best-run", String(runScore));
+  }, [runScore, bestRun]);
+
+  const running = run !== null;
+  useEffect(() => {
+    if (!running) return;
+    // The page must not scroll under the run: arrow keys steer the ship.
+    const { overflow } = document.documentElement.style;
+    document.documentElement.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") stopRun();
+      if (event.key.startsWith("Arrow") || event.key === " ")
+        event.preventDefault();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.documentElement.style.overflow = overflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [running, stopRun]);
+
   const toggleRain = () => {
     sceneRef.current?.setRain(!rain);
     setRain(!rain);
@@ -278,8 +322,16 @@ export default function DubaiNights({ posts, stars }: DubaiNightsProps) {
       registerSection,
       openComputer,
       glitch,
+      startRun,
     }),
-    [activeLevel, reducedMotion, registerSection, openComputer, glitch],
+    [
+      activeLevel,
+      reducedMotion,
+      registerSection,
+      openComputer,
+      glitch,
+      startRun,
+    ],
   );
 
   return (
@@ -294,7 +346,7 @@ export default function DubaiNights({ posts, stars }: DubaiNightsProps) {
           <Intro {...intro.state} dismissed={entered} onDismiss={enter} />
           <Toolbar
             key={visitorName}
-            concealed={!entered || computer.state.open}
+            concealed={!entered || computer.state.open || running}
             photoMode={photoMode}
             rain={rain}
             timeOfDay={timeOfDay}
@@ -307,9 +359,19 @@ export default function DubaiNights({ posts, stars }: DubaiNightsProps) {
             onNameChange={changeName}
             onPhotoMode={changePhotoMode}
             onCapture={capture}
+            onStartRun={startRun}
           />
+          {run && (
+            <RunOverlay
+              run={run}
+              best={bestRun}
+              onSteer={(steer) => sceneRef.current?.setRunSteer(steer)}
+              onRetry={startRun}
+              onExit={stopRun}
+            />
+          )}
           <Hud
-            concealed={!entered || photoMode}
+            concealed={!entered || photoMode || running}
             progress={progress}
             sound={sound}
             toast={toast}
@@ -320,7 +382,7 @@ export default function DubaiNights({ posts, stars }: DubaiNightsProps) {
           <main
             className={cx(
               styles.main,
-              (!entered || photoMode) && styles.concealed,
+              (!entered || photoMode || running) && styles.concealed,
             )}
           >
             <HeroSection level={0} />

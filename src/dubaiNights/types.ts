@@ -41,6 +41,15 @@ export interface SceneOptions {
   // The visitor clicked a lit chapter sign; `chapter` is its index.
   onSignClick?(chapter: number): void;
   onCollect?(id: number): void;
+  // Fired when the skyline run's whole-number score changes and when it ends.
+  onRunUpdate?(run: RunState): void;
+}
+
+export interface RunState {
+  score: number;
+  // Units per second.
+  speed: number;
+  over: boolean;
 }
 
 export type TimeOfDay = "auto" | "dusk" | "night" | "dawn";
@@ -67,6 +76,11 @@ export interface SceneHandle {
   capture(): string | null;
   // Tilt the phone to look and steer. Must be called from a tap; resolves to whether it is on.
   enableTilt(): Promise<boolean>;
-  setGoldCar(on: boolean): void;
+  setGoldShip(on: boolean): void;
+  // The endless skyline run: steer through the gaps while the ship keeps speeding up.
+  startRun(): void;
+  stopRun(): void;
+  // Touch steering for the run, -1..1.
+  setRunSteer(steer: number): void;
   dispose(): void;
 }

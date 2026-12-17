@@ -14,11 +14,11 @@ export default function DeskSection({ level }: { level: number }) {
   const posts = usePosts().slice(0, QUEST_POSTS);
 
   return (
-    <Section level={level} cardId="HOME://OFFICE" align="right">
-      <Decrypt className={card.tag}>side quests · home office</Decrypt>
+    <Section level={level} cardId="DESK" align="right">
+      <Decrypt className={card.tag}>Writing</Decrypt>
       <Decrypt as="h2">My desk</Decrypt>
       <Decrypt as="p">
-        The screen&apos;s still on. Open a blog post and read it on my machine.
+        My latest posts are open on the screen. Sit down and read one.
       </Decrypt>
       <ComputerButton app="blog" post={0}>
         Sit at my computer ↗
@@ -42,7 +42,7 @@ export default function DeskSection({ level }: { level: number }) {
         ))}
       </div>
       <p className={card.note}>
-        Keep scrolling: out the window and into the night ↑
+        Keep scrolling: the last stop is back outside ↓
       </p>
     </Section>
   );

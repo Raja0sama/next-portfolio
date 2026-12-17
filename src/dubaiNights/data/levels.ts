@@ -14,16 +14,16 @@ const area = (achievement: string, objective: string): Level => ({
 
 // One entry per page section, in scroll order.
 export const levels: Level[] = [
-  area("The Architect", "Explore Dubai 2089"),
-  area("Dubai, 2089", "Fly into the city"),
-  area("Skills", "Read my stack"),
+  area("Introduction", "Introduction"),
+  area("About", "About me"),
+  area("Stack", "What I work with"),
   ...chapters.map((chapter, i) => ({
     achievement: chapter.title,
     objective: `Chapter ${i + 1}: ${chapter.title}`,
     isChapter: true,
   })),
-  area("Home Office", "Step inside my place"),
-  area("First Light", "Start a co-op mission"),
+  area("My desk", "My desk and writing"),
+  area("Contact", "Get in touch"),
 ];
 
 export const FIRST_CHAPTER_LEVEL = 3;

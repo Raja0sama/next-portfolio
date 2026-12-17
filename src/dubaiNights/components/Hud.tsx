@@ -52,7 +52,9 @@ export default function Hud({
         <span>
           <b>RAJA OSAMA</b> · DUBAI NIGHTS
         </span>
-        <span>BLOCK {levelNumber}</span>
+        <span>
+          {levelNumber} / {levels.length}
+        </span>
         <button className={styles.sound} type="button" onClick={onToggleSound}>
           {SOUND_LABELS[sound]}
         </button>
@@ -78,12 +80,12 @@ export default function Hud({
       </div>
 
       <div className={cx(styles.toast, toast.visible && styles.toastOn)}>
-        <b>{toast.label ?? "Easter egg"}</b>
+        <b>{toast.label ?? "Hidden"}</b>
         <span>{toast.text}</span>
       </div>
 
       <div className={styles.progress}>
-        BUILT <span className={styles.progressCount}>{unlockedCount}</span>/
+        SEEN <span className={styles.progressCount}>{unlockedCount}</span>/
         {levels.length}
       </div>
 
@@ -94,8 +96,8 @@ export default function Hud({
           {unlock &&
             `${
               levels[unlock.level].isChapter
-                ? `CHAPTER ${unlock.level - FIRST_CHAPTER_LEVEL + 1} COMPILED`
-                : "DISTRICT ONLINE"
+                ? `CHAPTER ${unlock.level - FIRST_CHAPTER_LEVEL + 1}`
+                : "SECTION"
             } · ${unlock.count} / ${levels.length}`}
         </small>
         <div className={styles.rule} />
@@ -107,13 +109,13 @@ export default function Hud({
           objective?.visible && styles.objectiveOn,
         )}
       >
-        <b>NOW BUILDING</b>
+        <b>NOW VIEWING</b>
         <span>{objective && levels[objective.level].objective}</span>
       </div>
 
       <div className={cx(styles.mission, missionComplete && styles.missionOn)}>
-        <h3>CITY DEPLOYED</h3>
-        <span>ALL {levels.length} BLOCKS LIVE</span>
+        <h3>THE WHOLE CITY</h3>
+        <span>ALL {levels.length} SECTIONS SEEN</span>
       </div>
 
       <button

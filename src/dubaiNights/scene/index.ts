@@ -18,6 +18,7 @@ import { addPalms, addStreetLamps, createCity } from "./city";
 import { createPostFx } from "./postfx";
 import { createRain } from "./rain";
 import { createRoute } from "./route";
+import { createRunner, RUNNER_ORIGIN } from "./runner";
 import { createSigns } from "./signs";
 import { createClouds, createMotes, createSky } from "./sky";
 import { createStarfield } from "./starfield";
@@ -93,7 +94,10 @@ function createInertScene(options: SceneOptions): SceneHandle {
     setPhotoMode() {},
     capture: () => null,
     enableTilt: () => Promise.resolve(false),
-    setGoldCar() {},
+    setGoldShip() {},
+    startRun() {},
+    stopRun() {},
+    setRunSteer() {},
     dispose: () => window.clearTimeout(readyTimeout),
   };
 }
@@ -151,12 +155,14 @@ export function createScene(
   const signs = createSigns();
   const tokens = createTokens(options.collected ?? []);
   const rain = createRain();
+  const runner = createRunner();
   const starfield = createStarfield(options.stars ?? 0);
   scene.add(
     route.group,
     vehicle.group,
     signs.group,
     tokens.group,
+    runner.group,
     rain.lines,
     starfield.points,
   );
@@ -235,6 +241,13 @@ export function createScene(
   const lookAxis = new THREE.Vector3();
   const UP = new THREE.Vector3(0, 1, 0);
 
+  let runBlend = 0;
+  let runSteer = 0;
+  let lastRunScore = -1;
+  const runShip = new THREE.Vector3();
+  const runCamera = new THREE.Vector3();
+  const runTarget = new THREE.Vector3();
+
   let lastTime = 0;
   const clock = new THREE.Clock();
   const position = new THREE.Vector3();
@@ -276,7 +289,8 @@ export function createScene(
   }
 
   function onClick(event: MouseEvent) {
-    if (computerOpen || photoMode || !started || isUi(event.target)) return;
+    if (computerOpen || photoMode || runner.active || !started) return;
+    if (isUi(event.target)) return;
     setPointer(event);
     raycaster.setFromCamera(pointerNdc, camera);
     if (inRoom && raycaster.intersectObject(apartment.monitorScreen).length) {
@@ -323,7 +337,13 @@ export function createScene(
   function updateHover() {
     let label: string | null = null;
     let sign: number | null = null;
-    if (pointerOverScene && started && !computerOpen && !photoMode) {
+    if (
+      pointerOverScene &&
+      started &&
+      !computerOpen &&
+      !photoMode &&
+      !runner.active
+    ) {
       raycaster.setFromCamera(pointerNdc, camera);
       if (tokens.pick(raycaster) !== null) {
         label = "Hidden token · click to collect";
@@ -344,10 +364,27 @@ export function createScene(
     held.forEach((key) => {
       steer += STEER_KEYS[key] ?? 0;
     });
+    if (runner.active) steer += runSteer;
     const throttle = THROTTLE_KEYS.some((key) => held.has(key)) ? 1 : 0;
     const response = 1 - Math.exp(-delta * 5);
     lateral += (clamp(steer, -1, 1) * LANE_OFFSET - lateral) * response;
     boost += (throttle - boost) * response;
+    if (runner.active) {
+      const crashed = runner.update(delta, clamp(steer, -1, 1));
+      if (crashed) {
+        glitch = 1;
+        audio.boom();
+      }
+      if (crashed || runner.score !== lastRunScore) {
+        lastRunScore = runner.score;
+        options.onRunUpdate?.({
+          score: runner.score,
+          speed: runner.speed,
+          over: runner.over,
+        });
+      }
+      return;
+    }
     if (throttle && !reducedMotion) {
       window.scrollTo(0, window.scrollY + DRIVE_SPEED * delta);
     }
@@ -376,17 +413,17 @@ export function createScene(
     const lit = uniforms.lit.value;
     let stage: IntroStage;
     if (build < 1) {
-      stage = { step: "01", label: "SCAFFOLDING WIREFRAME", progress: build };
+      stage = { step: "01", label: "DRAWING THE CITY", progress: build };
     } else if (materials < 1) {
       stage = {
         step: "02",
-        label: "COMPILING THE FIRST BLOCK",
+        label: "BUILDING THE FIRST BLOCK",
         progress: materials,
       };
     } else if (lit < 1) {
-      stage = { step: "03", label: "LIGHTING IT UP", progress: lit };
+      stage = { step: "03", label: "TURNING ON THE LIGHTS", progress: lit };
     } else {
-      stage = { step: "04", label: "DEPLOYED TO PRODUCTION ✓", progress: 1 };
+      stage = { step: "04", label: "READY", progress: 1 };
     }
     const key = `${stage.step}:${Math.round(stage.progress * 100)}`;
     if (key !== lastIntroKey) {
@@ -455,6 +492,18 @@ export function createScene(
       target.addVectors(position, lookDirection);
     }
 
+    runBlend +=
+      ((runner.active ? 1 : 0) - runBlend) *
+      (reducedMotion ? 1 : 1 - Math.exp(-delta * 2.4));
+    if (runBlend > 0.001) {
+      runShip.set(runner.shipX, 0, 0).add(RUNNER_ORIGIN);
+      runCamera.set(runner.shipX * 0.7, 4.2, 11).add(RUNNER_ORIGIN);
+      runTarget.set(runner.shipX * 0.85, 0.5, -40).add(RUNNER_ORIGIN);
+      const blend = ease(runBlend);
+      position.lerp(runCamera, blend);
+      target.lerp(runTarget, blend);
+    }
+
     camera.position.copy(position);
     camera.lookAt(target);
     // Lean into the lane change.
@@ -510,7 +559,12 @@ export function createScene(
     rainAmount += (rainTarget - rainAmount) * 0.03;
     uniforms.rain.value = rainAmount;
     route.update(lookBack, time);
-    vehicle.update(uniforms.head.value, time, lateral, boost);
+    if (runner.active) {
+      const steer = clamp((lateral / LANE_OFFSET) * 1.2, -1, 1);
+      vehicle.fly(runShip, time, runner.over ? 0 : -steer * 0.42, runner.pace);
+    } else {
+      vehicle.update(uniforms.head.value, time, lateral, boost);
+    }
     signs.update(journey, time);
     tokens.update(time, delta);
 
@@ -523,8 +577,10 @@ export function createScene(
       ) *
       (1 + 0.5 * rainAmount);
     uniforms.alt.value = altitude;
-    uniforms.fogD.value = fogDensity;
-    fog.density = fogDensity;
+    // The run happens above the fog bank, with the whole skyline ahead.
+    const density = lerp(fogDensity, 0.0011, ease(runBlend));
+    uniforms.fogD.value = density;
+    fog.density = density;
     fog.color
       .copy(FOG_WIREFRAME)
       .lerp(FOG_LIT, materials)
@@ -553,7 +609,10 @@ export function createScene(
         ? 1 - 0.7 * Math.max(uniforms.dusk.value, uniforms.dawn.value)
         : 0,
     );
-    const speed = Math.min(1, scrollSpeed * 30 + boost * 0.5);
+    const speed = Math.min(
+      1,
+      scrollSpeed * 30 + boost * 0.5 + (runner.active ? 0.3 + runner.pace : 0),
+    );
     // Speed reads as a wider lens and streaking, on the street as well as in the air.
     const streak = insideApartment
       ? 0
@@ -704,7 +763,21 @@ export function createScene(
       tiltOn = true;
       return true;
     },
-    setGoldCar: (on) => vehicle.setGold(on),
+    setGoldShip: (on) => vehicle.setGold(on),
+    startRun() {
+      runner.start();
+      runSteer = 0;
+      lastRunScore = -1;
+      glitch = 1;
+      audio.whoosh(0, 0.07);
+    },
+    stopRun() {
+      runner.stop();
+      glitch = 1;
+    },
+    setRunSteer(steer) {
+      runSteer = steer;
+    },
     dispose() {
       if (disposed) return;
       disposed = true;

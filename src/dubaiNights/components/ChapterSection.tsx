@@ -20,7 +20,7 @@ export default function ChapterSection({
   return (
     <Section
       level={level}
-      cardId={`CHAPTER://${number}`}
+      cardId={`CHAPTER ${number}`}
       align={index % 2 ? "right" : "left"}
       variant="chapter"
     >
